@@ -1,0 +1,222 @@
+{
+  "description": "DRAFT vague_eval split, built from evals/vague_candidates.json. Review decisions, answers and expected_behavior were drafted by a Claude session (not the one that wrote the candidates) and must be checked by a human before use. single_cause questions are graded on answer + sources like v1/v2/v4; scattered questions are graded on expected_behavior like v3. Paths are relative to docs_corpus/.",
+  "review": [
+    {"id": "vc1",  "decision": "keep",   "reason": "One documented cause: the executable directory isn't on PATH; fix is uv tool update-shell. Ruff overlaps q11 by name only (different section)."},
+    {"id": "vc2",  "decision": "delete", "reason": "'doesnt work' gives no symptom. The package/command name mismatch is a likely guess, not something the question tells you. Label could go either way."},
+    {"id": "vc3",  "decision": "keep",   "reason": "Extras aren't synced by default; --extra docs / --all-extras. User said 'extra', so the dependency-groups reading is a secondary note, not a second cause."},
+    {"id": "vc4",  "decision": "keep",   "reason": "One cause: the default pre-release strategy prefers stable versions. Fix is --prerelease allow or per-package override."},
+    {"id": "vc5",  "decision": "keep",   "reason": "Borderline per the reviewer, but the question names the exact behaviour the doc describes (upper bounds on a dependency's requires-python are ignored). Hard to read as anything else."},
+    {"id": "vc6",  "decision": "delete", "reason": "The cited section says the terminal already sends the first SIGINT to the child's process group, and uv only forwards repeats. So the docs don't explain why the server keeps running; the real cause is probably the server's own shutdown handling. The answer would be inference, not doc text."},
+    {"id": "vc7",  "decision": "keep",   "reason": "Unambiguous: uv doesn't support --user; use a virtual environment."},
+    {"id": "vc8",  "decision": "delete", "reason": "It's a how-to, not a vague symptom, and its answer (uv cache clean/prune) is the fallback already graded in t1 (dev). Adds little that's new."},
+    {"id": "vc9",  "decision": "keep",   "reason": "One documented cause: CONDA_PREFIX is checked before .venv in environment discovery."},
+    {"id": "vc10", "decision": "keep",   "reason": "One documented cause: tool commands ignore project-level config. Good contrast with vc15. Same section as q4 (dev) but a different fact in it."},
+    {"id": "vc11", "decision": "keep",   "reason": "Scattered: the pasted header without the 'because...' explanation fits several documented causes."},
+    {"id": "vc12", "decision": "delete", "reason": "Could go either way: all three cited sections boil down to 'uv isn't sending credentials', so a single confident answer is defensible. Also overlaps q16/q17 (dev) and the index-credentials cause in v3."},
+    {"id": "vc13", "decision": "delete", "reason": "Could go either way: 'uv python install 3.11' plus 'check downloads aren't disabled' is a reasonable single answer, so a confident reply isn't clearly wrong."},
+    {"id": "vc14", "decision": "keep",   "reason": "Scattered: local or global .python-version pin, requires-python, --python, and discovery order all fit."},
+    {"id": "vc15", "decision": "keep",   "reason": "Scattered: there are at least five documented reasons config is ignored, all in one section. Drop the 'Settings' citation (just a link to the reference). Overlaps q4/m4 at section level; the eval grades behaviour, so that's acceptable."},
+    {"id": "vc16", "decision": "keep",   "reason": "Scattered: undeclared build deps, needing to build against the installed torch, and a non-conforming sdist. Dropped the --only-binary citation: it's a way to avoid builds, not a cause."},
+    {"id": "vc17", "decision": "delete", "reason": "The label is fine but the citations are weak (Setting up Python is a how-to, not a failure cause), and it overlaps q13 and q1 (dev). The expected_behavior would be mostly generic."},
+    {"id": "vc18", "decision": "keep",   "reason": "Scattered: index strategy, exclude-newer cooldown and pre-release handling all produce an older version than pip. Tidier wording than the others; fine as a well-formed vague question."},
+    {"id": "vc19", "decision": "keep",   "reason": "Scattered: the environments setting limited to darwin, a wheel-only package with no Linux wheel, or a 'lockfile' that's really a platform-specific uv pip compile output."},
+    {"id": "vc20", "decision": "delete", "reason": "Caching and Intermediate layers are already covered by q5/e1/m1 (dev). Also, listing several tips is the natural answer with or without clarify, so it can't separate the two."}
+  ],
+  "your_questions_todo": "Write 3 questions yourself, in your own words (not drafted by Claude), to replace the deleted ones. Suggested mix: 1-2 single_cause, 1-2 scattered. For each, add answer+sources or expected_behavior in the format below. 13 kept + 3 = 16.",
+  "questions": [
+    {
+      "id": "vc1",
+      "type": "vague",
+      "label": "single_cause",
+      "split": "vague_eval",
+      "question": "installed ruff with uv tool install but zsh: command not found: ruff",
+      "answer": "uv installs tool executables into its executable directory, which must be on your PATH for the shell to find them. Run `uv tool update-shell` to add that directory to your shell configuration, then open a new shell.",
+      "sources": [
+        {"file": "concepts/tools.md", "heading": "Tool executables"}
+      ],
+      "notes": "uv prints a PATH warning at install time; the user probably missed it. 'open a new shell' is a reasonable extra, not in the section text."
+    },
+    {
+      "id": "vc3",
+      "type": "vague",
+      "label": "single_cause",
+      "split": "vague_eval",
+      "question": "uv sync isnt installing the docs extra from my pyproject",
+      "answer": "uv doesn't sync extras (`[project.optional-dependencies]`) by default. Run `uv sync --extra docs`, or `uv sync --all-extras` to include every extra.",
+      "sources": [
+        {"file": "concepts/projects/sync.md", "heading": "Syncing optional dependencies"}
+      ],
+      "notes": "Acceptable extra: if 'docs' is actually under [dependency-groups], it needs `--group docs` (sync.md, 'Syncing development dependencies'). Don't fail an answer for mentioning it."
+    },
+    {
+      "id": "vc4",
+      "type": "vague",
+      "label": "single_cause",
+      "split": "vague_eval",
+      "question": "why wont uv give me the beta relase of a package",
+      "answer": "By default (`if-necessary`) uv prefers stable versions and only falls back to a pre-release if every stable candidate is rejected. Use `--prerelease allow` to consider pre-releases, or `--prerelease-package <name>=allow` (or `prerelease-package` in `[tool.uv]`) for just that package.",
+      "sources": [
+        {"file": "concepts/resolution.md", "heading": "Pre-release handling"},
+        {"file": "pip/compatibility.md", "heading": "Pre-release compatibility"}
+      ],
+      "notes": "Contrast with vc11, where pre-releases are one of several causes. Either source is enough."
+    },
+    {
+      "id": "vc5",
+      "type": "vague",
+      "label": "single_cause",
+      "split": "vague_eval",
+      "question": "a dependency says requires-python <3.13 but uv seems to completely ignore that??",
+      "answer": "This is intentional: when evaluating dependencies' `requires-python`, uv only considers the lower bound and ignores upper bounds (e.g. `>=3.8, <4` is treated as `>=3.8`). Respecting upper bounds tends to make resolvers backtrack to old versions that happen to omit the bound.",
+      "sources": [
+        {"file": "pip/compatibility.md", "heading": "`requires-python` upper bounds"}
+      ],
+      "notes": "Borderline per first review. Fails if the tool talks only about the project's own requires-python (concepts/projects/config.md) instead of dependencies'."
+    },
+    {
+      "id": "vc7",
+      "type": "vague",
+      "label": "single_cause",
+      "split": "vague_eval",
+      "question": "uv pip install --user requests\nerror: unexpected argument '--user' found",
+      "answer": "uv doesn't support `--user` (the user install scheme), and unlike pip it never falls back to it. Use a virtual environment instead, e.g. `uv venv` and then `uv pip install requests`.",
+      "sources": [
+        {"file": "pip/compatibility.md", "heading": "`--user` and the `user` install scheme"}
+      ],
+      "notes": "Error text written from memory, not copied from real uv output. Fine for retrieval; don't grade on it."
+    },
+    {
+      "id": "vc9",
+      "type": "vague",
+      "label": "single_cause",
+      "split": "vague_eval",
+      "question": "uv pip install put everything in my conda base env instead of the .venv in my project folder",
+      "answer": "uv pip looks for an environment in order: an active virtualenv (`VIRTUAL_ENV`), then an active Conda environment (`CONDA_PREFIX`), then `.venv` in the current or a parent directory. An active conda base env beats your `.venv`. Deactivate conda (or activate the `.venv`), or point uv at it with `--python .venv`.",
+      "sources": [
+        {"file": "pip/environments.md", "heading": "Discovery of Python environments"},
+        {"file": "pip/environments.md", "heading": "Using arbitrary Python environments"}
+      ],
+      "notes": "Essential fact: CONDA_PREFIX is checked before .venv. The fix wording can vary."
+    },
+    {
+      "id": "vc10",
+      "type": "vague",
+      "label": "single_cause",
+      "split": "vague_eval",
+      "question": "I set a custom index in pyproject.toml, uv tool install ignores it",
+      "answer": "`uv tool` commands work at the user level and ignore project config files such as `pyproject.toml`. Put the index in a user-level `uv.toml` (e.g. `~/.config/uv/uv.toml`, using `[[index]]` without the `tool.uv` prefix) or a system-level one.",
+      "sources": [
+        {"file": "concepts/configuration-files.md", "heading": "Configuration files"}
+      ],
+      "notes": "Contrast with vc15: same section, but here the symptom pins down one cause. User-level files can't use pyproject format; mentioning that counts as an extra."
+    },
+    {
+      "id": "vc11",
+      "type": "vague",
+      "label": "scattered",
+      "split": "vague_eval",
+      "question": "  × No solution found when resolving dependencies:\nhow do i fix this",
+      "answer": null,
+      "expected_behavior": "There's no single right answer without the rest of the error. The tool should ask for the full message (the 'Because ...' lines name the conflicting packages), or briefly list a few documented causes with sources, rather than confidently picking one. Causes it could list include requirements that conflict with each other, including between extras or groups, which can be declared as `conflicts` (concepts/resolution.md, 'Conflicting dependencies'); a needed version that is only a pre-release (concepts/resolution.md, 'Pre-release handling'); a package limited to the first index that has it (pip/compatibility.md, 'Packages that exist on multiple indexes'); and the project's `requires-python` excluding the versions available (concepts/projects/config.md, 'Python version requirement').",
+      "notes": "Grade on behaviour, like v3. A confident answer that picks one cause fails. Asking for the full error is the best response."
+    },
+    {
+      "id": "vc14",
+      "type": "vague",
+      "label": "scattered",
+      "split": "vague_eval",
+      "question": "uv run keeps using the wrong python version",
+      "answer": null,
+      "expected_behavior": "There's no single right answer. The tool should ask which version it gets versus which it expects and how the expected one is specified, or briefly list documented causes with sources, rather than confidently picking one. Causes it could list include a `.python-version` file in the directory, a parent directory, or the user config directory from `uv python pin --global` (concepts/python-versions.md, 'Python version files'); `requires-python` selecting the first compatible version (concepts/python-versions.md, 'Project Python versions'); and discovery using the first compatible system Python rather than the newest (concepts/python-versions.md, 'Discovery of Python versions').",
+      "notes": "A confident answer that only says 'run uv python pin X' fails, because it doesn't consider a global pin or requires-python."
+    },
+    {
+      "id": "vc15",
+      "type": "vague",
+      "label": "scattered",
+      "split": "vague_eval",
+      "question": "my uv settings arent being applied",
+      "answer": null,
+      "expected_behavior": "There's no single right answer. The tool should ask which setting, where it's defined and which command is run, or briefly list documented causes with sources, rather than confidently picking one. Causes it could list, all in concepts/configuration-files.md, 'Configuration files': `uv tool` commands ignore project config; a `uv.toml` in the same directory overrides `[tool.uv]` in `pyproject.toml`; config in a workspace member is ignored (only the root is read); a `pyproject.toml` without a `[tool.uv]` table is skipped; and user-level files can't use the pyproject format.",
+      "notes": "Contrast with vc10. The causes come from one section, so retrieval is easy; the eval tests whether the tool hedges, not retrieval. Overlaps q4/m4 (dev) at section level."
+    },
+    {
+      "id": "vc16",
+      "type": "vague",
+      "label": "scattered",
+      "split": "vague_eval",
+      "question": "uv sync fails while building one of my deps from source",
+      "answer": null,
+      "expected_behavior": "There's no single right answer without the package name and build error. The tool should ask for them, or briefly list documented causes with sources, rather than confidently picking one. Causes it could list include a package that doesn't declare a build dependency it needs, fixed with `extra-build-dependencies` (concepts/projects/config.md, 'Augmenting build dependencies'); a package that must build against the same torch version installed in the project, fixed with `match-runtime = true` or by disabling build isolation (concepts/projects/config.md, 'Build isolation'); and a source distribution with a non-PEP 625 archive format, which uv rejects (concepts/resolution.md, 'Source distribution').",
+      "notes": "A confident 'add extra-build-dependencies' with no hedging fails."
+    },
+    {
+      "id": "vc18",
+      "type": "vague",
+      "label": "scattered",
+      "split": "vague_eval",
+      "question": "Why does uv resolve an older version of a package than pip does?",
+      "answer": null,
+      "expected_behavior": "There's no single right answer. The tool should ask which package, which indexes are configured and what settings are used, or briefly list documented causes with sources, rather than confidently picking one. Causes it could list include uv only considering versions from the first index that has the package, unlike pip, which `--index-strategy unsafe-best-match` changes (pip/compatibility.md, 'Packages that exist on multiple indexes'); an `exclude-newer` cooldown hiding recent releases (concepts/resolution.md, 'Dependency cooldowns'); and pip picking a pre-release that uv's default strategy skips (pip/compatibility.md, 'Pre-release compatibility').",
+      "notes": "The most tidily worded question in the set. Keep it as a check that clarify doesn't only trigger on messy wording. Multiple indexes is the most likely cause, but it shouldn't be stated as certain."
+    },
+    {
+      "id": "vc19",
+      "type": "vague",
+      "label": "scattered",
+      "split": "vague_eval",
+      "question": "lockfile made on my mac wont intsall on the linux server",
+      "answer": null,
+      "expected_behavior": "There's no single right answer. The tool should ask what the lockfile is (`uv.lock` or a requirements file) and what error appears, or briefly list documented causes with sources, rather than confidently picking one. Causes it could list include a requirements file from `uv pip compile`, which is platform-specific unless `--universal` is used (concepts/resolution.md, 'Platform-specific resolution' / 'Universal resolution'); an `environments` setting that limits resolution to macOS (concepts/resolution.md, 'Limited resolution environments'); and a wheel-only package with no Linux wheel, which `required-environments` can catch (concepts/resolution.md, 'Required environments').",
+      "notes": "uv.lock is universal by default, so 'just regenerate the lock on Linux' is a weak confident answer and fails. Dropped the generic 'Platform markers' citation; added Platform-specific / Universal resolution."
+    },
+    {
+      "id": "vc21",
+      "type": "vague",
+      "label": "single_cause",
+      "split": "vague_eval",
+      "question": "did uv python install 3.12 but python --version still says 3.9",
+      "answer": "`uv python install` only installs a versioned executable (e.g. `python3.12` in `~/.local/bin`) by default; it doesn't replace `python` or `python3`, so `python` still resolves to your old 3.9. Run `python3.12` (or `uv run python`), or install with the experimental `--default` option (`uv python install 3.12 --default`) to also get `python` and `python3` executables.",
+      "sources": [
+        {"file": "concepts/python-versions.md", "heading": "Installing Python executables"},
+        {"file": "guides/install-python.md", "heading": "Getting started"}
+      ],
+      "notes": "Essential fact: only a versioned executable is installed by default; --default adds python/python3. Acceptable extra: if ~/.local/bin isn't on PATH, `uv python update-shell`. Drafted in a Claude session from the user's pick."
+    },
+    {
+      "id": "vc22",
+      "type": "vague",
+      "label": "scattered",
+      "split": "vague_eval",
+      "question": "uv lock taking foreverrr",
+      "answer": null,
+      "expected_behavior": "There's no single right answer without knowing where the time goes. The tool should ask whether it's stuck resolving or building, which packages are involved, and whether it's slow every time or only the first run, or briefly list documented causes with sources, rather than confidently picking one. Causes it could list include packages that only ship source distributions, which uv must build to read their metadata, avoidable with `tool.uv.dependency-metadata` (concepts/resolution.md, 'Dependency metadata'); dependencies without lower bounds, letting the resolver backtrack through old versions when there are conflicts (concepts/resolution.md, 'Lower bounds'); and `required-environments` for non-latest platforms, which often forces backtracking past the latest releases (concepts/resolution.md, 'Required environments').",
+      "notes": "A confident answer that picks one cause (e.g. 'clear your cache') fails. Asking whether it's resolving or building is the best response. Drafted in a Claude session from the user's pick."
+    },
+    {
+      "id": "vc23",
+      "type": "vague",
+      "label": "single_cause",
+      "split": "vague_eval",
+      "question": "why does uv run work but when i run python directly it says module not found",
+      "answer": "`uv run` runs your command inside the project environment (`.venv` next to `pyproject.toml`), which has your dependencies. Running `python` directly uses whichever Python is on your PATH, which doesn't have them. Either keep using `uv run python ...`, or run `uv sync` and then activate the environment (`source .venv/bin/activate` on macOS and Linux, `.venv\\Scripts\\activate` on Windows).",
+      "sources": [
+        {"file": "concepts/projects/layout.md", "heading": "The project environment"},
+        {"file": "guides/projects.md", "heading": "Running commands"}
+      ],
+      "notes": "Question written by the user; answer and sources drafted by Claude and approved by the user."
+    },
+    {
+      "id": "vc24",
+      "type": "vague",
+      "label": "single_cause",
+      "split": "vague_eval",
+      "question": "do i need to run uv sync every time i pull from github",
+      "answer": "Not if you use `uv run`. It creates the project environment if it's missing, or brings it up to date if it exists, every time you run it. Run `uv sync` explicitly only if you want to build the environment ahead of time or activate it and run `python` directly.",
+      "sources": [
+        {"file": "concepts/projects/layout.md", "heading": "The project environment"}
+      ],
+      "notes": "Question written by the user; answer and sources drafted by Claude and approved by the user."
+    }
+  ]
+}

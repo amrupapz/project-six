@@ -1,0 +1,167 @@
+{
+  "description": "Candidate vague-sounding user questions for the clarify experiment. Drafted from docs_corpus/ only; not yet reviewed. single_cause = the docs give one clear answer; scattered = the docs offer several unrelated possible causes. No answers are written here.",
+  "questions": [
+    {
+      "id": "vc1",
+      "question": "installed ruff with uv tool install but zsh: command not found: ruff",
+      "label": "single_cause",
+      "doc_section": [{"file": "concepts/tools.md", "heading": "Tool executables"}]
+    },
+    {
+      "id": "vc2",
+      "question": "trying to run httpie through uvx and it just doesnt work",
+      "label": "single_cause",
+      "doc_section": [{"file": "guides/tools.md", "heading": "Commands with different package names"}]
+    },
+    {
+      "id": "vc3",
+      "question": "uv sync isnt installing the docs extra from my pyproject",
+      "label": "single_cause",
+      "doc_section": [{"file": "concepts/projects/sync.md", "heading": "Syncing optional dependencies"}]
+    },
+    {
+      "id": "vc4",
+      "question": "why wont uv give me the beta relase of a package",
+      "label": "single_cause",
+      "doc_section": [{"file": "concepts/resolution.md", "heading": "Pre-release handling"}]
+    },
+    {
+      "id": "vc5",
+      "question": "a dependency says requires-python <3.13 but uv seems to completely ignore that??",
+      "label": "single_cause",
+      "doc_section": [{"file": "pip/compatibility.md", "heading": "`requires-python` upper bounds"}]
+    },
+    {
+      "id": "vc6",
+      "question": "Ctrl-C on uv run doesn't stop my dev server the first time",
+      "label": "single_cause",
+      "doc_section": [{"file": "concepts/projects/run.md", "heading": "Signal handling"}]
+    },
+    {
+      "id": "vc7",
+      "question": "uv pip install --user requests\nerror: unexpected argument '--user' found",
+      "label": "single_cause",
+      "doc_section": [{"file": "pip/compatibility.md", "heading": "`--user` and the `user` install scheme"}]
+    },
+    {
+      "id": "vc8",
+      "question": "uv cache is taking 40gb on my laptop",
+      "label": "single_cause",
+      "doc_section": [{"file": "concepts/cache.md", "heading": "Clearing the cache"}]
+    },
+    {
+      "id": "vc9",
+      "question": "uv pip install put everything in my conda base env instead of the .venv in my project folder",
+      "label": "single_cause",
+      "doc_section": [{"file": "pip/environments.md", "heading": "Discovery of Python environments"}]
+    },
+    {
+      "id": "vc10",
+      "question": "I set a custom index in pyproject.toml, uv tool install ignores it",
+      "label": "single_cause",
+      "doc_section": [{"file": "concepts/configuration-files.md", "heading": "Configuration files"}]
+    },
+    {
+      "id": "vc11",
+      "question": "  × No solution found when resolving dependencies:\nhow do i fix this",
+      "label": "scattered",
+      "doc_section": [
+        {"file": "concepts/resolution.md", "heading": "Conflicting dependencies"},
+        {"file": "concepts/resolution.md", "heading": "Pre-release handling"},
+        {"file": "pip/compatibility.md", "heading": "Packages that exist on multiple indexes"},
+        {"file": "concepts/projects/config.md", "heading": "Python version requirement"}
+      ]
+    },
+    {
+      "id": "vc12",
+      "question": "getting 401 from our company package index when uv installs",
+      "label": "scattered",
+      "doc_section": [
+        {"file": "concepts/indexes.md", "heading": "Providing credentials directly"},
+        {"file": "concepts/indexes.md", "heading": "Using credential providers"},
+        {"file": "concepts/indexes.md", "heading": "Ignoring error codes"}
+      ]
+    },
+    {
+      "id": "vc13",
+      "question": "uv says it cant find an interpreter for python 3.11",
+      "label": "scattered",
+      "doc_section": [
+        {"file": "concepts/python-versions.md", "heading": "Discovery of Python versions"},
+        {"file": "concepts/python-versions.md", "heading": "Disabling automatic Python downloads"},
+        {"file": "concepts/python-versions.md", "heading": "Requiring or disabling managed Python versions"}
+      ]
+    },
+    {
+      "id": "vc14",
+      "question": "uv run keeps using the wrong python version",
+      "label": "scattered",
+      "doc_section": [
+        {"file": "concepts/python-versions.md", "heading": "Python version files"},
+        {"file": "concepts/python-versions.md", "heading": "Project Python versions"},
+        {"file": "concepts/python-versions.md", "heading": "Discovery of Python versions"}
+      ]
+    },
+    {
+      "id": "vc15",
+      "question": "my uv settings arent being applied",
+      "label": "scattered",
+      "doc_section": [
+        {"file": "concepts/configuration-files.md", "heading": "Configuration files"},
+        {"file": "concepts/configuration-files.md", "heading": "Settings"}
+      ]
+    },
+    {
+      "id": "vc16",
+      "question": "uv sync fails while building one of my deps from source",
+      "label": "scattered",
+      "doc_section": [
+        {"file": "concepts/projects/config.md", "heading": "Build isolation"},
+        {"file": "concepts/projects/config.md", "heading": "Augmenting build dependencies"},
+        {"file": "concepts/resolution.md", "heading": "Source distribution"},
+        {"file": "pip/compatibility.md", "heading": "`--only-binary` enforcement"}
+      ]
+    },
+    {
+      "id": "vc17",
+      "question": "works on my machine but uv sync fails in github actions",
+      "label": "scattered",
+      "doc_section": [
+        {"file": "guides/integration/github.md", "heading": "Private repos"},
+        {"file": "guides/integration/github.md", "heading": "Setting up Python"},
+        {"file": "concepts/projects/sync.md", "heading": "Checking the lockfile"}
+      ]
+    },
+    {
+      "id": "vc18",
+      "question": "Why does uv resolve an older version of a package than pip does?",
+      "label": "scattered",
+      "doc_section": [
+        {"file": "pip/compatibility.md", "heading": "Packages that exist on multiple indexes"},
+        {"file": "pip/compatibility.md", "heading": "Pre-release compatibility"},
+        {"file": "concepts/resolution.md", "heading": "Resolution strategy"},
+        {"file": "concepts/resolution.md", "heading": "Dependency cooldowns"}
+      ]
+    },
+    {
+      "id": "vc19",
+      "question": "lockfile made on my mac wont intsall on the linux server",
+      "label": "scattered",
+      "doc_section": [
+        {"file": "concepts/resolution.md", "heading": "Limited resolution environments"},
+        {"file": "concepts/resolution.md", "heading": "Required environments"},
+        {"file": "concepts/resolution.md", "heading": "Platform markers"}
+      ]
+    },
+    {
+      "id": "vc20",
+      "question": "docker builds with uv are super slow",
+      "label": "scattered",
+      "doc_section": [
+        {"file": "guides/integration/docker.md", "heading": "Caching"},
+        {"file": "guides/integration/docker.md", "heading": "Intermediate layers"},
+        {"file": "guides/integration/docker.md", "heading": "Compiling bytecode"}
+      ]
+    }
+  ]
+}
