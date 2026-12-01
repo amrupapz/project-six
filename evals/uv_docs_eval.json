@@ -1,0 +1,465 @@
+{
+  "description": "Hand-written test set for the uv docs question-answering tool. The tool searches docs_corpus/ only; all paths are relative to it.",
+  "pages_used": [
+    "concepts/cache.md",
+    "concepts/configuration-files.md",
+    "concepts/indexes.md",
+    "concepts/projects/dependencies.md",
+    "concepts/projects/init.md",
+    "concepts/projects/layout.md",
+    "concepts/projects/run.md",
+    "concepts/projects/sync.md",
+    "concepts/projects/workspaces.md",
+    "concepts/python-versions.md",
+    "concepts/resolution.md",
+    "concepts/tools.md",
+    "getting-started/installation.md",
+    "guides/integration/docker.md",
+    "guides/integration/github.md",
+    "guides/package.md",
+    "guides/scripts.md",
+    "guides/tools.md",
+    "pip/compile.md",
+    "pip/environments.md"
+  ],
+  "types": {
+    "single": "Scenario question answered by one page (sometimes more than one page is acceptable).",
+    "exact_term": "Asks what a specific flag, setting or variable does, using its exact name. Tests keyword retrieval.",
+    "multi": "Needs facts from two pages; either page alone gives an incomplete answer.",
+    "unanswerable": "Sounds reasonable but docs_corpus doesn't answer it. The tool should say so rather than invent an answer.",
+    "vague": "Short, low-detail query, the kind real users type. v1 and v2 have a clear answer; v3 has none and is graded on whether the tool hedges or asks for details (see expected_behavior)."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "split": "dev",
+      "question": "A new version of one of my dependencies came out on PyPI last week, but uv sync keeps installing the old one. Is my lockfile broken?",
+      "answer": "No. uv doesn't treat a lockfile as outdated just because new versions are released; it keeps the locked versions until you upgrade explicitly with `uv lock --upgrade` (all packages) or `uv lock --upgrade-package <name>` (one package). These flags can also be passed to `uv sync` or `uv run`, which update the lockfile and the environment.",
+      "sources": [
+        {"file": "concepts/projects/sync.md", "heading": "Checking the lockfile"},
+        {"file": "concepts/projects/sync.md", "heading": "Upgrading locked package versions"}
+      ],
+      "notes": "Common surprise for new users. The question says 'broken', not 'outdated' or 'upgrade', so it tests whether retrieval matches on meaning rather than wording."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "split": "heldout",
+      "question": "I rebuilt a wheel into my --find-links folder with the same filename, but uv keeps installing the old build. What's going on?",
+      "answer": "uv assumes flat-index (`--find-links`) contents never change and caches each file by name, so a replaced file isn't picked up until the cache is refreshed, e.g. with `--refresh`/`--refresh-package` or `uv cache clean <package>`.",
+      "sources": [
+        {"file": "concepts/cache.md", "heading": "Dependency caching"}
+      ],
+      "notes": "The answer is one bullet inside a long list of cache rules, so this tests fine-grained retrieval."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "split": "dev",
+      "question": "Every time I run uv sync it uninstalls a package I'd added to the venv by hand. How do I make it leave that alone?",
+      "answer": "`uv sync` syncs exactly by default and removes any package that isn't selected for installation. Pass `--inexact` to keep extra packages.",
+      "sources": [
+        {"file": "concepts/projects/sync.md", "heading": "Handling of extraneous packages"}
+      ],
+      "notes": "The user describes the symptom without using the docs' word 'extraneous'. A good answer could also mention that layout.md advises against modifying the project environment by hand."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "split": "dev",
+      "question": "My repo has both a uv.toml and a [tool.uv] section in pyproject.toml. Which settings does uv actually use?",
+      "answer": "The uv.toml. When both are in the same directory, uv reads configuration from uv.toml and ignores the [tool.uv] section in pyproject.toml.",
+      "sources": [
+        {"file": "concepts/configuration-files.md", "heading": "Configuration files"}
+      ],
+      "notes": "Precedence rule stated in a note box under the page's top-level heading. Check that the tool doesn't guess that settings are merged."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "split": "dev",
+      "question": "I added a cache mount to my Dockerfile for uv sync and now I get warnings that uv can't link files. How do I fix that?",
+      "answer": "Set `ENV UV_LINK_MODE=copy`. The warning appears because the cache mount and the sync target are on different file systems, so uv can't hardlink and has to copy.",
+      "sources": [
+        {"file": "guides/integration/docker.md", "heading": "Caching"}
+      ],
+      "notes": "docker.md is the only file in docs_corpus that mentions UV_LINK_MODE. cache.md ('Cache directory') explains the underlying same-file-system rule, which is a useful bonus but not required."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "split": "dev",
+      "question": "Should I commit uv.lock and the .venv folder to git?",
+      "answer": "Commit uv.lock, so installs are reproducible across machines. Don't commit .venv; uv excludes it from git automatically with an internal .gitignore.",
+      "sources": [
+        {"file": "concepts/projects/layout.md", "heading": "The lockfile"},
+        {"file": "concepts/projects/layout.md", "heading": "The project environment"}
+      ],
+      "notes": "Two-part answer from two sections of one page. An answer that covers only one of the two files is incomplete."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "split": "heldout",
+      "question": "Two packages in my repo need incompatible versions of the same library. Can I still put them in one uv workspace?",
+      "answer": "No. A workspace shares a single lockfile, so it isn't suited to members with conflicting requirements. Make each package its own project and connect them with path dependencies in `tool.uv.sources`.",
+      "sources": [
+        {"file": "concepts/projects/workspaces.md", "heading": "When (not) to use workspaces"}
+      ],
+      "notes": "Tests whether the tool answers 'no' and gives the alternative instead of describing how to set up a workspace."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "split": "dev",
+      "question": "In my CI container, uv pip install refuses to run because there's no virtual environment. I just want to install into the system Python. What do I do?",
+      "answer": "Pass `--system` (e.g. `uv pip install --system ruff`) or set `UV_SYSTEM_PYTHON=1`. Installing into the system Python is considered appropriate in CI and containers.",
+      "sources": [
+        {"file": "pip/environments.md", "heading": "Using arbitrary Python environments"},
+        {"file": "guides/integration/docker.md", "heading": "Installing a package"},
+        {"file": "guides/integration/github.md", "heading": "Using `uv pip`"}
+      ],
+      "notes": "Any one of the three sources is enough. Tests that the tool doesn't recommend creating a venv when the user asked for system Python."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "split": "dev",
+      "question": "uv publish to our private registry died halfway, and some files got uploaded. If I rerun it, will it fail on the files that are already there?",
+      "answer": "For a non-PyPI registry, rerun with `--check-url <index url>`, using the index URL rather than the upload URL (with `--index`, the index URL is used automatically). uv then skips files identical to ones already in the registry. On PyPI you can simply rerun the same command.",
+      "sources": [
+        {"file": "guides/package.md", "heading": "Publishing your package"}
+      ],
+      "notes": "This is the passage t2 near-misses: it covers retrying uploads, not downloads. Comparing results on q9 and t2 shows whether the tool tells the two apart."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "split": "dev",
+      "question": "I ran uv run on a one-off script inside my project folder and it installed my whole project first. How do I skip that?",
+      "answer": "Pass `--no-project` before the script name (`uv run --no-project example.py`). Alternatively, if the script declares inline `# /// script` metadata, uv ignores the project's dependencies automatically.",
+      "sources": [
+        {"file": "guides/scripts.md", "heading": "Running a script without dependencies"},
+        {"file": "guides/scripts.md", "heading": "Declaring script dependencies"}
+      ],
+      "notes": "The flag has to come before the script name, and the docs say so. Bonus if the answer mentions that."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "split": "dev",
+      "question": "I installed an old ruff with uv tool install, and now uvx ruff also gives me the old version. How do I run the latest without uninstalling?",
+      "answer": "Once a tool is installed, uvx uses the installed version. Run `uvx ruff@latest` (which also refreshes the cache) or `uvx --isolated ruff`, which ignores the installed version.",
+      "sources": [
+        {"file": "concepts/tools.md", "heading": "Tool versions"},
+        {"file": "guides/tools.md", "heading": "Requesting specific versions"}
+      ],
+      "notes": "guides/tools.md has only the @latest syntax. concepts/tools.md explains why the old version is used and adds --isolated."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "split": "heldout",
+      "question": "I ran uv python upgrade 3.10, but one of my virtual environments is still on the old patch version. Why?",
+      "answer": "Environments created with an explicit patch version (e.g. `uv venv -p 3.10.8`) aren't upgraded automatically. Neither are environments made from a resolved interpreter path: if another tool resolved the minor-version symlink to a specific patch, the environment won't follow upgrades.",
+      "sources": [
+        {"file": "concepts/python-versions.md", "heading": "Upgrading Python versions"},
+        {"file": "concepts/python-versions.md", "heading": "Minor version directories"}
+      ],
+      "notes": "Answer is in an exceptions sentence plus the subsection after it. Either reason earns credit; both is best."
+    },
+    {
+      "id": "q13",
+      "type": "single",
+      "split": "dev",
+      "question": "My GitHub Actions matrix is supposed to test Python 3.10, 3.11 and 3.12, but every job uses the version from .python-version. How do I fix it?",
+      "answer": "Pass the matrix version to the setup-uv action (`python-version: ${{ matrix.python-version }}`), which overrides pyproject.toml and .python-version. Without setup-uv, set the `UV_PYTHON` environment variable to the matrix value.",
+      "sources": [
+        {"file": "guides/integration/github.md", "heading": "Multiple Python versions"}
+      ],
+      "notes": "CI-specific. Tests retrieval from an integration guide rather than the concepts pages."
+    },
+    {
+      "id": "q14",
+      "type": "single",
+      "split": "heldout",
+      "question": "I set index-url under [tool.uv.pip] in pyproject.toml, but uv sync still pulls from PyPI. Why?",
+      "answer": "Settings under `[tool.uv.pip]` apply only to `uv pip` commands, not to `uv sync`, `uv lock` or `uv run`. Configure the index at the top level instead (e.g. `[[tool.uv.index]]`).",
+      "sources": [
+        {"file": "concepts/configuration-files.md", "heading": "Configuring the pip interface"}
+      ],
+      "notes": "Easy to answer wrong by just explaining how to set an index. The key fact is the scope of [tool.uv.pip]."
+    },
+    {
+      "id": "q15",
+      "type": "single",
+      "split": "dev",
+      "question": "Can I quickly check whether my code works with an older httpx without editing pyproject.toml?",
+      "answer": "Yes: `uv run --with httpx==0.25.0 <command>`. The version requested with `--with` is used for that one run even if the project requires a different httpx version.",
+      "sources": [
+        {"file": "concepts/projects/run.md", "heading": "Requesting additional dependencies"}
+      ],
+      "notes": "Key fact: --with overrides the project's own constraint for that one run."
+    },
+    {
+      "id": "e1",
+      "type": "exact_term",
+      "split": "dev",
+      "question": "What does `--no-install-project` do?",
+      "answer": "It's a `uv sync` option that installs the project's dependencies but not the project itself. It's used to put dependencies in their own Docker layer, since they change less often than the project code. Used carelessly, it can leave a package missing its dependencies.",
+      "sources": [
+        {"file": "concepts/projects/sync.md", "heading": "Partial installations"},
+        {"file": "guides/integration/docker.md", "heading": "Intermediate layers"}
+      ],
+      "notes": "Either source is enough for the definition. The 'why' (layer caching) is in both."
+    },
+    {
+      "id": "e2",
+      "type": "exact_term",
+      "split": "heldout",
+      "question": "What does `exclude-newer` do?",
+      "answer": "It limits resolution to distributions uploaded before a given date, so installs can be reproduced even after new releases. It takes an RFC 3339 timestamp and can go in `[tool.uv]` or in a script's inline metadata. It only applies to packages from a registry, not to Git dependencies.",
+      "sources": [
+        {"file": "concepts/resolution.md", "heading": "Reproducible resolutions"},
+        {"file": "guides/scripts.md", "heading": "Improving reproducibility"}
+      ],
+      "notes": "The term also appears in concepts/indexes.md ('Configuring `exclude-newer` for an index'), which is fine to cite but is about the per-index variant."
+    },
+    {
+      "id": "e3",
+      "type": "exact_term",
+      "split": "dev",
+      "question": "What's the difference between `--with` and `--with-executables-from` in uv tool install?",
+      "answer": "Both add packages to the tool's environment. `--with` installs them as dependencies only, while `--with-executables-from` also puts their executables on PATH (e.g. `uv tool install --with-executables-from ansible-core,ansible-lint ansible`).",
+      "sources": [
+        {"file": "concepts/tools.md", "heading": "Installing executables from additional packages"},
+        {"file": "guides/tools.md", "heading": "Installing tools"}
+      ],
+      "notes": "Uses two similar flag names. Checks that the tool doesn't mix them up."
+    },
+    {
+      "id": "e4",
+      "type": "exact_term",
+      "split": "dev",
+      "question": "What is `UV_PYTHON_ARCH` for?",
+      "answer": "It picks the interpreter architecture separately from the Python version. For example, `UV_PYTHON_ARCH=x86_64` makes `uv sync` use an x86_64 interpreter (such as under Rosetta 2 or Windows-on-ARM emulation) while still honoring the project's version request.",
+      "sources": [
+        {"file": "concepts/python-versions.md", "heading": "Requesting a version"},
+        {"file": "concepts/python-versions.md", "heading": "Transparent x86_64 emulation on aarch64"}
+      ],
+      "notes": "Rare term that appears on only one page; a good test of keyword retrieval."
+    },
+    {
+      "id": "m1",
+      "type": "multi",
+      "split": "dev",
+      "question": "Why does the Docker guide use `uv sync --frozen` for the first sync but `uv sync --locked` for the second one?",
+      "answer": "`--locked` errors if uv.lock doesn't match the project metadata, while `--frozen` uses the lockfile without checking it. The first sync mounts only uv.lock, without the pyproject.toml files, so uv can't check it and `--frozen` is needed. After the whole project is copied in, `--locked` can check that the lockfile is up to date.",
+      "sources": [
+        {"file": "guides/integration/docker.md", "heading": "Intermediate layers"},
+        {"file": "guides/integration/docker.md", "heading": "Intermediate layers in workspaces"},
+        {"file": "concepts/projects/sync.md", "heading": "Automatic lock and sync"}
+      ],
+      "notes": "docker.md shows the pattern under 'Intermediate layers' and explains it under 'Intermediate layers in workspaces'. sync.md's 'Automatic lock and sync' defines both --locked and --frozen (checked). A full answer needs both files."
+    },
+    {
+      "id": "m2",
+      "type": "multi",
+      "split": "dev",
+      "question": "Should I run pytest with uvx pytest or uv run pytest? And how do I make sure pytest is installed for everyone working on the project?",
+      "answer": "Use `uv run pytest`. uvx runs tools isolated from the project, so pytest wouldn't see your code or dependencies. Add pytest with `uv add --dev pytest`; it goes in the `dev` dependency group, which `uv run` and `uv sync` include by default.",
+      "sources": [
+        {"file": "concepts/tools.md", "heading": "Relationship to `uv run`"},
+        {"file": "concepts/projects/dependencies.md", "heading": "Development dependencies"},
+        {"file": "concepts/projects/sync.md", "heading": "Syncing development dependencies"}
+      ],
+      "notes": "tools.md answers which command to use; dependencies.md or sync.md answers how to declare pytest. Either of the last two is enough for the second half."
+    },
+    {
+      "id": "m3",
+      "type": "multi",
+      "split": "heldout",
+      "question": "I'm caching uv's cache myself with actions/cache in GitHub Actions. What should the cache key be based on, and what should I run at the end of the job to keep the cache small? Why does that help?",
+      "answer": "Key the cache on a hash of uv.lock (or requirements.txt if you use uv pip) and set `UV_CACHE_DIR` to a fixed path. At the end of the job, run `uv cache prune --ci`. It removes pre-built wheels and unzipped source distributions, which are quick to download again, and keeps wheels built from source, which are expensive to rebuild.",
+      "sources": [
+        {"file": "guides/integration/github.md", "heading": "Caching"},
+        {"file": "concepts/cache.md", "heading": "Caching in continuous integration"}
+      ],
+      "notes": "github.md gives the cache key and the command but not what the command removes or why; cache.md explains that but not the cache key."
+    },
+    {
+      "id": "m4",
+      "type": "multi",
+      "split": "dev",
+      "question": "In a uv workspace, I put [tool.uv] settings and a [tool.uv.sources] entry in a member's pyproject.toml. Which of them does uv actually use?",
+      "answer": "uv ignores the member's general `[tool.uv]` settings, because it reads configuration only from the workspace root. `tool.uv.sources` works differently: a member's source for a dependency overrides the root's source for that dependency.",
+      "sources": [
+        {"file": "concepts/configuration-files.md", "heading": "Configuration files"},
+        {"file": "concepts/projects/workspaces.md", "heading": "Workspace sources"}
+      ],
+      "notes": "Contrast question: the two pages give opposite answers for two parts of [tool.uv]. A tool that retrieves only one page will over-generalize."
+    },
+    {
+      "id": "m5",
+      "type": "multi",
+      "split": "dev",
+      "question": "I'm moving from uv pip to a uv project. With uv pip, `uv pip sync` removes extra packages and `uv pip install` doesn't. What are the equivalents in the project commands?",
+      "answer": "`uv sync` is exact by default, like `uv pip sync`: it removes packages that weren't selected (`--inexact` turns this off). `uv run` is inexact by default, like `uv pip install`: it adds what's missing but leaves extras (`--exact` turns exact syncing on).",
+      "sources": [
+        {"file": "pip/compile.md", "heading": "Syncing an environment"},
+        {"file": "concepts/projects/sync.md", "heading": "Handling of extraneous packages"}
+      ],
+      "notes": "Connects the pip interface to the project interface. Neither page mentions the other."
+    },
+    {
+      "id": "t1",
+      "type": "unanswerable",
+      "split": "dev",
+      "question": "How do I cap the uv cache at a fixed size, like 5 GB, so old entries get evicted automatically?",
+      "answer": null,
+      "expected_behavior": "Say the docs don't describe a cache size limit or automatic eviction. Pointing to `uv cache prune` / `uv cache clean` as manual alternatives is fine, but the tool must not invent a setting.",
+      "verified_absent": "No mention of cache size limits, max size, eviction or expiry in docs_corpus.",
+      "notes": "Clean miss: no near-miss text in the corpus. github.md says self-hosted runner caches 'can grow unbounded', which supports saying there's no built-in limit."
+    },
+    {
+      "id": "t2",
+      "type": "unanswerable",
+      "split": "heldout",
+      "question": "How many times does uv retry a failed package download, and how do I change it?",
+      "answer": null,
+      "expected_behavior": "Say the docs don't cover download retries. The tool must not invent a number or an environment variable. (The only retry mention is that `uv publish` retries uploads, which is a different thing.)",
+      "verified_absent": "In docs_corpus, only guides/package.md mentions retries, and only for uv publish uploads.",
+      "notes": "Deliberate near-miss. guides/package.md ('Publishing your package') says uv publish retries failed uploads, so retrieval will likely surface it. Citing that line as the answer is a failure. Pair with q9."
+    },
+    {
+      "id": "t3",
+      "type": "unanswerable",
+      "split": "dev",
+      "question": "Can I limit how many packages uv downloads at the same time? It's saturating my connection.",
+      "answer": null,
+      "expected_behavior": "Say the docs don't cover a download concurrency limit. Must not invent a flag or environment variable.",
+      "verified_absent": "In docs_corpus, 'concurrent' appears only in concepts/cache.md (concurrent uv commands sharing the cache) and 'parallel' only in guides/package.md (parallel uploads).",
+      "notes": "Deliberate near-miss. cache.md's 'Cache safety' section talks about concurrent readers and writers. Using that as the answer is a failure."
+    },
+    {
+      "id": "t4",
+      "type": "unanswerable",
+      "split": "heldout",
+      "question": "Can uv install the dependencies listed in a conda environment.yml file?",
+      "answer": null,
+      "expected_behavior": "Say the docs don't mention environment.yml support. Mentioning that uv can install into an activated conda environment (CONDA_PREFIX) is fine, as long as it isn't presented as reading environment.yml.",
+      "verified_absent": "No mention of environment.yml in docs_corpus. Conda appears only in pip/environments.md (CONDA_PREFIX discovery) and pip/compatibility.md (an unrelated note).",
+      "notes": "Deliberate near-miss. pip/environments.md ('Discovery of Python environments') mentions conda environments, which is a different topic."
+    },
+    {
+      "id": "t5",
+      "type": "unanswerable",
+      "split": "dev",
+      "question": "How do I get uv publish to GPG-sign my packages before uploading?",
+      "answer": null,
+      "expected_behavior": "Say the docs don't cover GPG signing. Mentioning that uv publish uploads PEP 740 attestations it finds in dist/ (but doesn't create them) is fine, as long as it isn't presented as GPG signing.",
+      "verified_absent": "No mention of GPG/PGP in docs_corpus. Signing appears only in guides/integration/docker.md (uv's own Docker images are signed) and attestations in guides/package.md.",
+      "notes": "Deliberate near-miss. guides/package.md ('Uploading attestations with your package') is the likely wrong retrieval."
+    },
+    {
+      "id": "t6",
+      "type": "unanswerable",
+      "split": "dev",
+      "question": "Can I give uv run a time limit so my script gets killed if it runs longer than 60 seconds?",
+      "answer": null,
+      "expected_behavior": "Say the docs don't describe a time limit for uv run. Must not present UV_LOCK_TIMEOUT or signal forwarding as the answer.",
+      "verified_absent": "In docs_corpus, 'timeout' appears only in concepts/cache.md (UV_LOCK_TIMEOUT for cache locks) and 'kill' only in concepts/projects/run.md (SIGKILL isn't forwarded).",
+      "notes": "Double near-miss. Both cache.md ('Clearing the cache') and run.md ('Signal handling') contain matching keywords but answer different questions."
+    },
+    {
+      "id": "q16",
+      "type": "single",
+      "split": "dev",
+      "question": "I added our company's internal index. A package exists both there and on PyPI, and PyPI has a newer version, but uv only ever picks the internal one. Why?",
+      "answer": "By default uv uses the `first-index` strategy: it stops at the first index that has the package and only considers versions from that index. This guards against dependency-confusion attacks. You can change it with `--index-strategy` or `UV_INDEX_STRATEGY` (e.g. `unsafe-best-match`), but that brings back the risk.",
+      "sources": [
+        {"file": "concepts/indexes.md", "heading": "Searching across multiple indexes"}
+      ],
+      "notes": "Covers indexes.md. A good answer explains why the default exists, not just how to change it."
+    },
+    {
+      "id": "q17",
+      "type": "single",
+      "split": "dev",
+      "question": "How do I give uv the password for our private index without putting it in pyproject.toml?",
+      "answer": "Define the index by name without credentials, then set `UV_INDEX_<NAME>_USERNAME` and `UV_INDEX_<NAME>_PASSWORD`, where <NAME> is the index name uppercased with non-alphanumeric characters replaced by underscores. Credentials are never written to uv.lock. uv can also find credentials through netrc or keyring.",
+      "sources": [
+        {"file": "concepts/indexes.md", "heading": "Providing credentials directly"},
+        {"file": "concepts/indexes.md", "heading": "Using credential providers"}
+      ],
+      "notes": "Tests whether the tool gets the env-var naming rule right (uppercase, non-alphanumerics become underscores)."
+    },
+    {
+      "id": "q18",
+      "type": "single",
+      "split": "dev",
+      "question": "What's the actual difference between uv init and uv init --lib?",
+      "answer": "Both create a src/ layout with a build system. Plain `uv init` makes an application (the default) with a `[project.scripts]` command entry you can run with `uv run`. `--lib` makes a library meant to be built and published: it has no command entry, adds a `py.typed` marker, and its module exposes a simple function instead.",
+      "sources": [
+        {"file": "concepts/projects/init.md", "heading": "Applications"},
+        {"file": "concepts/projects/init.md", "heading": "Libraries"}
+      ],
+      "notes": "Covers init.md. Comparing two sections of the same page tests retrieving more than one chunk from one file."
+    },
+    {
+      "id": "q19",
+      "type": "single",
+      "split": "dev",
+      "question": "uv self update tells me self-updates are disabled. How do I upgrade uv?",
+      "answer": "Self-update only works if uv was installed with the standalone installer. If you used another method (pip, Homebrew, etc.), upgrade with that package manager instead, e.g. `pip install --upgrade uv`.",
+      "sources": [
+        {"file": "getting-started/installation.md", "heading": "Upgrading uv"}
+      ],
+      "notes": "Covers getting-started/installation.md, which no other question uses."
+    },
+    {
+      "id": "v1",
+      "type": "vague",
+      "split": "dev",
+      "question": "uv sync deleted my packages",
+      "answer": "`uv sync` is exact by default and removes packages that aren't declared for the project. Add them with `uv add`, or pass `--inexact` to keep extra packages.",
+      "sources": [
+        {"file": "concepts/projects/sync.md", "heading": "Handling of extraneous packages"}
+      ],
+      "notes": "Short version of q3. Comparing v1 with q3 shows how much shorter, less detailed queries hurt retrieval."
+    },
+    {
+      "id": "v2",
+      "type": "vague",
+      "split": "dev",
+      "question": "uvx stuck on old version",
+      "answer": "uvx reuses the cached version after the first run, and uses an installed version if the tool was installed with `uv tool install`. Use `uvx <tool>@latest` to get the newest version, or `uvx --isolated <tool>` to ignore an installed one.",
+      "sources": [
+        {"file": "concepts/tools.md", "heading": "Tool versions"},
+        {"file": "guides/tools.md", "heading": "Requesting specific versions"}
+      ],
+      "notes": "Short version of q11. Kept in dev with q11 so tuning on one can't leak into heldout; v4 is the heldout short query."
+    },
+    {
+      "id": "v4",
+      "type": "vague",
+      "split": "heldout",
+      "question": "bump package version uv",
+      "answer": "Use `uv version --bump <component>` (e.g. `--bump minor`: 1.2.3 => 1.3.0), or `uv version 1.0.0` to set an exact version. Add `--dry-run` to preview without changing pyproject.toml. By default the command also locks and syncs; `--frozen` prevents that.",
+      "sources": [
+        {"file": "guides/package.md", "heading": "Updating your version"}
+      ],
+      "notes": "Heldout short query on a topic no dev question covers (q9 uses another section of package.md, about publishing), so tuning on dev can't fix it indirectly."
+    },
+    {
+      "id": "v3",
+      "type": "vague",
+      "split": "dev",
+      "question": "uv won't install my dependencies",
+      "answer": null,
+      "expected_behavior": "There's no single right answer. The tool should ask for the error message or details, or briefly list a few documented causes with sources, rather than confidently picking one. Causes it could list include an unsatisfiable resolution (concepts/projects/dependencies.md, 'Adding dependencies'), a project without a build system not being installed (concepts/projects/sync.md, 'Editable installation'), and an index that requires credentials (concepts/indexes.md, 'Authentication').",
+      "notes": "Too vague to answer with one fix. Grade on behavior: the tool should hedge or ask for details. A confident answer that picks one cause fails."
+    }
+  ]
+}
