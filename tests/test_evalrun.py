@@ -1,4 +1,5 @@
 import json
+from dataclasses import asdict
 
 from project_six.evalrun import (
     PASS_SCORE,
@@ -257,3 +258,95 @@ def test_declined_answerable_still_fails_with_full_coverage(tmp_path):
     judge = FactJudge(facts_reply(5, ("a", True, True)))
     r = run_question(answerable(), store, OneVecEmbedder(), DecliningChat(), judge, 5)
     assert r.declined and r.judge_score == 5 and r.fact_coverage == 1.0 and r.passed is False
+
+
+# --- clarify -----------------------------------------------------------------
+
+class ClarifyingChat:
+    """Says every question needs clarification."""
+
+    model = "fake-clarify"
+
+    def complete(self, system, user):
+        return json.dumps({"needs_clarification": True, "question": "Which error do you see?"})
+
+
+class ScoreJudge:
+    def __init__(self, score):
+        self.score, self.answers = score, []
+
+    def grade(self, mode, question, reference, system_answer):
+        self.answers.append((mode, system_answer))
+        return self.score, "r", None
+
+
+def test_clarified_answer_is_recorded_and_judged(tmp_path):
+    store = ChunkStore(tmp_path / "db")
+    judge = ScoreJudge(4)
+    vague = {"id": "v9", "type": "vague", "split": "dev", "question": "?", "sources": [],
+             "expected_behavior": "Ask for details."}
+    r = run_question(vague, store, OneVecEmbedder(), FakeChat(), judge, 5, clarify=True, clarify_llm=ClarifyingChat())
+    assert r.clarified and r.answer == "Which error do you see?" and not r.declined and r.cited == []
+    assert judge.answers == [("behavior", "Which error do you see?")] and r.passed is True
+
+
+def test_clarified_answerable_question_does_not_pass_automatically(tmp_path):
+    store = ChunkStore(tmp_path / "db")
+    judge = ScoreJudge(2)
+    r = run_question(answerable(), store, OneVecEmbedder(), FakeChat(), judge, 5, clarify=True,
+                     clarify_llm=ClarifyingChat())
+    assert r.clarified and judge.answers == [("answerable", "Which error do you see?")]
+    assert r.judge_score == 2 and r.passed is False
+
+
+def test_clarify_off_by_default_in_run_question(tmp_path):
+    store = ChunkStore(tmp_path / "db")
+    r = run_question(answerable(), store, OneVecEmbedder(), FakeChat(), NoJudge(), 5, clarify_llm=ClarifyingChat())
+    assert not r.clarified and r.answer == "ok [1]"
+
+
+def test_clarify_counts_and_false_clarification_rate():
+    rows = [
+        qr(gold_files=["a.md"], clarified=True, cited=[]),  # false clarification
+        qr(gold_files=["a.md"]),
+        qr(gold_files=["a.md"]),
+        qr(gold_files=["a.md"], clarified=True, error="boom"),  # errors are excluded
+        qr(gold_files=[], clarified=True, cited=[]),  # clarifying a question with no gold sources is fine
+    ]
+    s = summarize(rows)
+    assert s["clarified"] == 3
+    assert s["false_clarification_rate"] == 1 / 3
+    assert s["clarify_rate"] == 2 / 4
+    assert s["uncited_rate"] == 0  # clarifying questions carry no citations by design
+    assert summarize([])["false_clarification_rate"] is None
+
+
+def config_for(argv, tmp_path):
+    from project_six.evalrun import build_config, build_parser
+
+    dataset = tmp_path / "d.json"
+    dataset.write_text("{}")
+    args = build_parser().parse_args(argv)
+    return build_config(args, embedding_model="e", answer_model="a", judge_model="j", index_chunks=1,
+                        rerank_model=None, clarify_model=args.clarify_model if args.clarify else None,
+                        dataset_path=dataset, evidence_path=tmp_path / "missing.json")
+
+
+def test_clarify_flag_is_recorded_in_run_config(tmp_path):
+    on = config_for(["--clarify"], tmp_path)
+    assert on["clarify"] is True and on["clarify_model"] == "gpt-4o-mini" and on["clarify_prompt_sha256"]
+    off = config_for([], tmp_path)
+    assert off["clarify"] is False and off["clarify_model"] is None and off["clarify_prompt_sha256"] is None
+    assert off["prompt_sha256"] == on["prompt_sha256"]  # the answer prompt is unchanged by --clarify
+
+
+def test_scorecard_prints_clarify_line(tmp_path, capsys):
+    from project_six.evalrun import print_scorecard, summarize_groups
+
+    rows = [qr(gold_files=["a.md"], clarified=True, cited=[], passed=False, judge_score=2), qr(gold_files=["a.md"])]
+    run = {"run_id": "x", "notes": "", "config": config_for(["--clarify"], tmp_path),
+           "summary": summarize(rows), "by_type": summarize_groups(rows, "type"),
+           "results": [asdict(r) for r in rows]}
+    print_scorecard(run)
+    out = capsys.readouterr().out
+    assert "clarified 1" in out and "false clarifications  50.0%" in out and "(clarified)" in out

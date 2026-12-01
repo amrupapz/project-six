@@ -7,6 +7,7 @@ from typing import Protocol
 
 from dotenv import load_dotenv
 
+from project_six.clarify import needs_clarification
 from project_six.models import RetrievedChunk
 
 SYSTEM_PROMPT = """You answer questions about documentation using ONLY the numbered context blocks provided.
@@ -30,7 +31,7 @@ class ChatModel(Protocol):
 
 
 class OpenAIChat:
-    def __init__(self, model: str = "gpt-4o-mini", max_tokens: int = 600):
+    def __init__(self, model: str = "gpt-4o-mini", max_tokens: int = 600, json_mode: bool = False):
         from openai import OpenAI
 
         load_dotenv()
@@ -38,14 +39,17 @@ class OpenAIChat:
             raise RuntimeError("OPENAI_API_KEY is not set. Put it in .env (see .env.example).")
         self.model = model
         self.max_tokens = max_tokens
+        self.json_mode = json_mode
         self._client = OpenAI()
 
     def complete(self, system: str, user: str) -> str:
+        extra = {"response_format": {"type": "json_object"}} if self.json_mode else {}
         response = self._client.chat.completions.create(
             model=self.model,
             temperature=0,
             max_tokens=self.max_tokens,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            **extra,
         )
         return response.choices[0].message.content or ""
 
@@ -58,6 +62,7 @@ class Answer:
     cited: list[int] = field(default_factory=list)  # valid block numbers the answer cites
     invalid_citations: list[int] = field(default_factory=list)  # numbers with no matching block
     declined: bool = False
+    clarified: bool = False  # the clarify check fired: text is a clarifying question, not an answer
 
 
 def build_user_prompt(question: str, chunks: list[RetrievedChunk]) -> str:
@@ -80,7 +85,19 @@ def parse_citations(text: str, n_blocks: int) -> tuple[list[int], list[int]]:
     return valid, invalid
 
 
-def answer_question(question: str, chunks: list[RetrievedChunk], llm: ChatModel) -> Answer:
+def answer_question(
+    question: str,
+    chunks: list[RetrievedChunk],
+    llm: ChatModel,
+    clarify: bool = False,
+    clarify_llm: ChatModel | None = None,
+) -> Answer:
+    """Answer from the chunks. With clarify, first ask clarify_llm (default: llm) whether the question is
+    too underspecified; if so, skip generation and return the clarifying question as the answer text."""
+    if clarify:
+        decision = needs_clarification(question, clarify_llm or llm)
+        if decision.needs_clarification:
+            return Answer(question=question, text=decision.question, chunks=chunks, clarified=True)
     text = llm.complete(SYSTEM_PROMPT, build_user_prompt(question, chunks)).strip()
     cited, invalid = parse_citations(text, len(chunks))
     return Answer(

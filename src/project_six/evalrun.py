@@ -20,6 +20,7 @@ from typing import Protocol
 
 from dotenv import load_dotenv
 
+from project_six.clarify import CLARIFY_MODEL, CLARIFY_SYSTEM
 from project_six.embeddings import Embedder
 from project_six.generate import SYSTEM_PROMPT, ChatModel, answer_question
 from project_six.models import RetrievedChunk
@@ -159,6 +160,7 @@ class QResult:
     passed: bool | None
     error: str = ""
     fact_coverage: float | None = None  # key facts present / total (answerable questions only)
+    clarified: bool = False  # the clarify check fired and the answer is a clarifying question
 
 
 def retrieval_hits(gold: list[dict], retrieved: list[RetrievedChunk]):
@@ -189,7 +191,8 @@ def evidence_hits(evidence: list[str] | None, chunks: list[RetrievedChunk]) -> t
 
 
 def run_question(q: dict, store: ChunkStore, embedder: Embedder, llm: ChatModel, judge: Judge, k: int,
-                 evidence: list[str] | None = None, retriever: Retriever | None = None) -> QResult:
+                 evidence: list[str] | None = None, retriever: Retriever | None = None,
+                 clarify: bool = False, clarify_llm: ChatModel | None = None) -> QResult:
     gold = q.get("sources") or []
     base = dict(id=q["id"], type=q["type"], split=q["split"], question=q["question"],
                 gold_files=sorted({g["file"] for g in gold}))
@@ -197,7 +200,7 @@ def run_question(q: dict, store: ChunkStore, embedder: Embedder, llm: ChatModel,
         chunks = retriever(q["question"], k) if retriever else dense_retrieve(q["question"], store, embedder, k)
         hit_file, all_hit, hit_heading = retrieval_hits(gold, chunks)
         ev_any, ev_all = evidence_hits(evidence, chunks)
-        ans = answer_question(q["question"], chunks, llm)
+        ans = answer_question(q["question"], chunks, llm, clarify=clarify, clarify_llm=clarify_llm)
         if gold and "answer" in q:
             mode, reference = "answerable", q["answer"]
         else:  # unanswerable and vague questions have no sources: grade the behavior, not a fact
@@ -211,7 +214,7 @@ def run_question(q: dict, store: ChunkStore, embedder: Embedder, llm: ChatModel,
         return QResult(**base, retrieved=[c.id for c in chunks], hit_file=hit_file, all_files_hit=all_hit,
                        hit_heading=hit_heading, evidence_any=ev_any, evidence_all=ev_all, answer=ans.text, declined=ans.declined, cited=ans.cited,
                        invalid_citations=ans.invalid_citations, judge_score=score, judge_reason=reason,
-                       passed=passed, fact_coverage=coverage)
+                       passed=passed, fact_coverage=coverage, clarified=ans.clarified)
     except Exception as e:  # one failed question must not lose the whole run
         return QResult(**base, retrieved=[], hit_file=None, all_files_hit=None, hit_heading=None, evidence_any=None, evidence_all=None, answer="",
                        declined=False, cited=[], invalid_citations=[], judge_score=None, judge_reason="",
@@ -228,7 +231,7 @@ def summarize(results: list[QResult]) -> dict:
 
     scored = [r.judge_score for r in results if r.judge_score is not None]
     coverages = pick("fact_coverage", results)  # only answerable questions have one
-    answered = [r for r in results if not r.declined and not r.error]
+    answered = [r for r in results if not r.declined and not r.clarified and not r.error]
     return {
         "n": len(results),
         "errors": sum(1 for r in results if r.error),
@@ -244,6 +247,10 @@ def summarize(results: list[QResult]) -> dict:
         "decline_rate": _rate([r.declined for r in results if not r.error]),
         "invalid_citation_rate": _rate([bool(r.invalid_citations) for r in answered]),
         "uncited_rate": _rate([not r.cited for r in answered]),
+        "clarified": sum(1 for r in results if r.clarified),
+        "clarify_rate": _rate([r.clarified for r in results if not r.error]),
+        # clarifying on a question that has gold sources (an answerable one) is a false clarification
+        "false_clarification_rate": _rate([r.clarified for r in results if r.gold_files and not r.error]),
     }
 
 
@@ -263,9 +270,10 @@ def print_scorecard(run: dict) -> None:
     retrieval = c["retrieval"]
     if c.get("w_dense") is not None:
         retrieval += f" (dense {c['w_dense']}, fusion depth {c.get('fusion_depth')})"
+    clarify = f" | clarify {c['clarify_model']}" if c.get("clarify") else ""
     print(f"\nRun {run['run_id']} | split={c['split']} k={c['k']} retrieval={retrieval} | "
           f"embed {c['embedding_model']} | answer {c['answer_model']} | judge {c['judge_model']} | "
-          f"chunks {c['chunk_size']}/{c['overlap']}")
+          f"chunks {c['chunk_size']}/{c['overlap']}{clarify}")
     if run["notes"]:
         print(f"Notes: {run['notes']}")
     s = run["summary"]
@@ -279,14 +287,17 @@ def print_scorecard(run: dict) -> None:
     print(f"Behavior   decline rate {pct(s['decline_rate'])} (high is only good on unanswerable) | "
           f"false declines {pct(s['false_decline_rate'])} | "
           f"invalid citations {pct(s['invalid_citation_rate'])} | uncited answers {pct(s['uncited_rate'])}")
-    print("\nBy type          n  evid   pass   decline  facts")
+    if c.get("clarify"):
+        print(f"Clarify    clarified {s['clarified']} ({pct(s['clarify_rate'])}) | "
+              f"false clarifications {pct(s['false_clarification_rate'])} (on questions with gold sources)")
+    print("\nBy type          n  evid   pass   decline  facts  clarified")
     for name, g in run["by_type"].items():
         print(f"  {name:13} {g['n']:3} {pct(g['evidence_all'])} {pct(g['pass_rate'])} {pct(g['decline_rate'])} "
-              f"{pct(g.get('mean_fact_coverage'))}")
+              f"{pct(g.get('mean_fact_coverage'))} {g.get('clarified', 0):4}")
     failing = [r for r in run["results"] if r["passed"] is False or r["error"]]
     print(f"\nFailing or errored ({len(failing)}):")
     for r in failing:
-        why = r["error"] or f"judge {r['judge_score']}: {r['judge_reason'][:110]}"
+        why = r["error"] or f"judge {r['judge_score']}{' (clarified)' if r.get('clarified') else ''}: {r['judge_reason'][:110]}"
         print(f"  {r['id']:4} {r['type']:12} evidence={r['evidence_all']} | {why}")
 
 
@@ -294,7 +305,7 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser()
     p.add_argument("--dataset", default="evals/uv_docs_eval.json")
     p.add_argument("--split", choices=["dev", "heldout", "all"], default="dev")
@@ -310,9 +321,34 @@ def main() -> None:
     p.add_argument("--fusion-depth", type=int, default=20, help="hybrid only: results each retriever feeds into fusion")
     p.add_argument("--rerank-model", default="gpt-4o-mini", help="hybrid+rerank only")
     p.add_argument("--w-dense", type=float, default=0.5, help="hybrid only: weight of the dense list (BM25 gets 1 - this)")
+    p.add_argument("--clarify", action="store_true", help="ask for missing detail on underspecified questions")
+    p.add_argument("--clarify-model", default=CLARIFY_MODEL, help="--clarify only")
     p.add_argument("--notes", default="")
     p.add_argument("--out", default="results")
-    args = p.parse_args()
+    return p
+
+
+def build_config(args: argparse.Namespace, *, embedding_model: str, answer_model: str, judge_model: str,
+                 index_chunks: int, rerank_model: str | None, clarify_model: str | None,
+                 dataset_path: Path, evidence_path: Path) -> dict:
+    return {
+        "split": args.split, "limit": args.limit, "k": args.k, "embedding_model": embedding_model,
+        "answer_model": answer_model, "judge_model": judge_model, "chunk_size": args.size,
+        "overlap": args.overlap, "index_chunks": index_chunks,
+        "dataset_sha256": sha256_file(dataset_path), "retrieval": args.retrieval,
+        "w_dense": args.w_dense if args.retrieval != "dense" else None,
+        "fusion_depth": args.fusion_depth if args.retrieval != "dense" else None,
+        "rerank_model": rerank_model,
+        "evidence_sha256": sha256_file(evidence_path) if evidence_path.exists() else None,
+        "prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest(),
+        "clarify": args.clarify,
+        "clarify_model": clarify_model if args.clarify else None,
+        "clarify_prompt_sha256": hashlib.sha256(CLARIFY_SYSTEM.encode()).hexdigest() if args.clarify else None,
+    }
+
+
+def main() -> None:
+    args = build_parser().parse_args()
 
     from project_six.embeddings import OpenAIEmbedder
     from project_six.generate import OpenAIChat
@@ -336,26 +372,23 @@ def main() -> None:
         from project_six.rerank import LLMReranker
 
         reranker = LLMReranker(args.rerank_model)
+    clarify_llm = OpenAIChat(args.clarify_model, max_tokens=150, json_mode=True) if args.clarify else None
     retriever = make_retriever(args.retrieval, store, embedder, args.w_dense, depth=args.fusion_depth, reranker=reranker)
     results = []
     for i, q in enumerate(questions, 1):
         print(f"\r{i}/{len(questions)} {q['id']}   ", end="", flush=True)
-        results.append(run_question(q, store, embedder, llm, judge, args.k, evidence.get(q["id"]), retriever))
+        results.append(run_question(q, store, embedder, llm, judge, args.k, evidence.get(q["id"]), retriever,
+                                    clarify=args.clarify, clarify_llm=clarify_llm))
     print()
 
     run = {
         "run_id": f"{datetime.now(timezone.utc):%Y%m%d-%H%M%S}-{secrets.token_hex(2)}",
         "notes": args.notes,
-        "config": {
-            "split": args.split, "limit": args.limit, "k": args.k, "embedding_model": embedder.model,
-            "answer_model": llm.model, "judge_model": judge.model, "chunk_size": args.size,
-            "overlap": args.overlap, "index_chunks": store.count(),
-            "dataset_sha256": sha256_file(dataset_path), "retrieval": args.retrieval, "w_dense": args.w_dense if args.retrieval != "dense" else None,
-            "fusion_depth": args.fusion_depth if args.retrieval != "dense" else None,
-            "rerank_model": reranker.model if reranker else None,
-            "evidence_sha256": sha256_file(evidence_path) if evidence_path.exists() else None,
-            "prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest(),
-        },
+        "config": build_config(args, embedding_model=embedder.model, answer_model=llm.model,
+                               judge_model=judge.model, index_chunks=store.count(),
+                               rerank_model=reranker.model if reranker else None,
+                               clarify_model=clarify_llm.model if clarify_llm else None,
+                               dataset_path=dataset_path, evidence_path=evidence_path),
         "summary": summarize(results),
         "by_type": summarize_groups(results, "type"),
         "results": [asdict(r) for r in results],
