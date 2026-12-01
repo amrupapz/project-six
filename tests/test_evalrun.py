@@ -1,4 +1,14 @@
-from project_six.evalrun import QResult, evidence_hits, parse_judge, retrieval_hits, run_question, summarize
+import json
+
+from project_six.evalrun import (
+    PASS_SCORE,
+    QResult,
+    evidence_hits,
+    parse_judge,
+    retrieval_hits,
+    run_question,
+    summarize,
+)
 from project_six.models import RetrievedChunk
 from project_six.store import ChunkStore
 
@@ -25,25 +35,63 @@ def test_multi_document_needs_all_files():
 
 
 def test_parse_judge():
-    assert parse_judge('{"reason": "ok", "score": 4}') == (4, "ok")
+    assert parse_judge('{"reason": "ok", "score": 4}') == (4, "ok", None)
     assert parse_judge('{"score": 9}')[0] is None
     assert parse_judge("not json")[0] is None
 
 
-def test_parse_judge_caps_score_when_a_key_fact_is_missing():
-    raw = ('{"key_facts": [{"fact": "lockfile is not outdated", "present": true},'
-           ' {"fact": "uv lock --upgrade", "present": false}], "reason": "ok", "score": 5}')
-    score, reason = parse_judge(raw, require_facts=True)
-    assert score == 3 and "uv lock --upgrade" in reason
-    all_present = '{"key_facts": [{"fact": "f", "present": true}], "reason": "ok", "score": 5}'
-    assert parse_judge(all_present, require_facts=True) == (5, "ok")
-    assert parse_judge('{"key_facts": [{"fact": "f", "present": false}], "score": 2}', require_facts=True)[0] == 2
+def facts_reply(score, *facts):
+    """Judge reply with key_facts given as (fact, present, essential) tuples."""
+    return json.dumps({"key_facts": [{"fact": f, "present": p, "essential": e} for f, p, e in facts],
+                       "reason": "ok", "score": score})
 
 
-def test_parse_judge_requires_key_facts_for_answerable():
+def test_missing_essential_fact_caps_at_3():
+    raw = facts_reply(4, ("not outdated", True, True), ("uv lock --upgrade", False, True))
+    score, reason, coverage = parse_judge(raw, require_facts=True)
+    assert score == 3 and reason == "ok [missing: uv lock --upgrade]" and coverage == 0.5
+
+
+def test_only_extra_fact_missing_caps_at_4_and_still_passes():
+    raw = facts_reply(5, ("use --system", True, True), ("UV_SYSTEM_PYTHON=1", False, False))
+    score, reason, _ = parse_judge(raw, require_facts=True)
+    assert score == 4 and score >= PASS_SCORE
+    assert reason == "ok [extra: UV_SYSTEM_PYTHON=1]"
+
+
+def test_cap_holds_when_judge_gives_5():
+    both = facts_reply(5, ("a", False, True), ("b", False, False), ("c", True, True))
+    score, reason, _ = parse_judge(both, require_facts=True)
+    assert score == 3 and reason == "ok [missing: a; extra: b]"
+
+
+def test_cap_never_raises_a_low_score():
+    assert parse_judge(facts_reply(2, ("a", False, False)), require_facts=True)[0] == 2
+
+
+def test_all_facts_present_keeps_score():
+    assert parse_judge(facts_reply(5, ("a", True, True), ("b", True, False)), require_facts=True) == (5, "ok", 1.0)
+
+
+def test_fact_coverage_is_present_over_total():
+    raw = facts_reply(3, ("a", True, True), ("b", True, False), ("c", True, True), ("d", False, False))
+    assert parse_judge(raw, require_facts=True)[2] == 0.75
+
+
+def test_parse_judge_requires_valid_key_facts_for_answerable():
     assert parse_judge('{"reason": "ok", "score": 5}', require_facts=True)[0] is None
     assert parse_judge('{"key_facts": [], "score": 5}', require_facts=True)[0] is None
-    assert parse_judge('{"key_facts": [{"fact": "f", "present": "yes"}], "score": 5}', require_facts=True)[0] is None
+    bad_present = '{"key_facts": [{"fact": "f", "present": "yes", "essential": true}], "score": 5}'
+    assert parse_judge(bad_present, require_facts=True)[0] is None
+
+
+def test_essential_absent_or_not_bool_is_invalid():
+    absent = '{"key_facts": [{"fact": "f", "present": true}], "score": 5}'
+    not_bool = '{"key_facts": [{"fact": "f", "present": true, "essential": "yes"}], "score": 5}'
+    as_int = '{"key_facts": [{"fact": "f", "present": true, "essential": 1}], "score": 5}'
+    for raw in (absent, not_bool, as_int):
+        score, reason, coverage = parse_judge(raw, require_facts=True)
+        assert score is None and coverage is None and "key_facts" in reason
 
 
 def qr(**kw):
@@ -81,7 +129,7 @@ class BoomEmbedder:
 
 class NoJudge:
     def grade(self, *a):
-        return 5, ""
+        return 5, "", None
 
 
 def test_one_failing_question_is_recorded_not_raised(tmp_path):
@@ -96,7 +144,7 @@ class RecordingJudge:
 
     def grade(self, mode, question, reference, system_answer):
         self.calls.append((mode, reference))
-        return 5, ""
+        return 5, "", None
 
 
 class FakeChat:
@@ -177,3 +225,35 @@ def test_declined_unanswerable_question_can_pass(tmp_path):
          "expected_behavior": "Say the docs don't cover it."}
     r = run_question(q, store, OneVecEmbedder(), DecliningChat(), NoJudge(), 5)
     assert r.declined and r.passed is True
+
+
+class FactJudge:
+    """Grades answerable questions through parse_judge with a fixed key_facts reply."""
+
+    def __init__(self, raw):
+        self.raw = raw
+
+    def grade(self, mode, question, reference, system_answer):
+        return parse_judge(self.raw, require_facts=mode == "answerable")
+
+
+def answerable(id_="q8"):
+    return {"id": id_, "type": "single", "split": "dev", "question": "?", "answer": "a",
+            "sources": [{"file": "a.md", "heading": "H"}]}
+
+
+def test_fact_coverage_reaches_result_and_summary(tmp_path):
+    store = ChunkStore(tmp_path / "db")
+    judge = FactJudge(facts_reply(5, ("use --system", True, True), ("UV_SYSTEM_PYTHON=1", False, False)))
+    r = run_question(answerable(), store, OneVecEmbedder(), FakeChat(), judge, 5)
+    assert r.fact_coverage == 0.5 and r.judge_score == 4 and r.passed is True
+    rows = [qr(fact_coverage=0.5), qr(fact_coverage=1.0), qr(fact_coverage=None)]  # None = behavior question
+    assert summarize(rows)["mean_fact_coverage"] == 0.75
+    assert summarize([qr()])["mean_fact_coverage"] is None
+
+
+def test_declined_answerable_still_fails_with_full_coverage(tmp_path):
+    store = ChunkStore(tmp_path / "db")
+    judge = FactJudge(facts_reply(5, ("a", True, True)))
+    r = run_question(answerable(), store, OneVecEmbedder(), DecliningChat(), judge, 5)
+    assert r.declined and r.judge_score == 5 and r.fact_coverage == 1.0 and r.passed is False
