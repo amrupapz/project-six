@@ -1,7 +1,8 @@
 [project]
 name = "project-six"
 version = "0.1.0"
-description = "Add your description here"
+description = "Hybrid RAG over the uv documentation, with a hand-written golden set and an LLM judge"
+license = "MIT"
 readme = "README.md"
 authors = [
     { name = "Amrutha Pappu" }

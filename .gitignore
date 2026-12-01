@@ -7,3 +7,4 @@ docs_corpus_all/
 chroma_db/
 .DS_Store
 results/
+.vscode/

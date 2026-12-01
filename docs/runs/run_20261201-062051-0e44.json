@@ -1,0 +1,1179 @@
+{
+  "run_id": "20261201-062051-0e44",
+  "notes": "k=8",
+  "config": {
+    "split": "dev",
+    "limit": null,
+    "k": 8,
+    "embedding_model": "text-embedding-3-small",
+    "answer_model": "gpt-4o-mini",
+    "judge_model": "gpt-4o",
+    "chunk_size": 1000,
+    "overlap": 200,
+    "index_chunks": 437,
+    "dataset_sha256": "cb84e0f0722b0fa36affc2f129b246d992428902baab6fc111aca565d62baa3f",
+    "retrieval": "hybrid+rerank",
+    "w_dense": 0.5,
+    "fusion_depth": 20,
+    "rerank_model": "gpt-4o-mini",
+    "evidence_sha256": "548c807e426573cc2ce3647f1bb7d6d7bd028b8bab6164552520f576c1befcb2",
+    "prompt_sha256": "71205bcfedc1fffa13f69903fc567c38ed731f5f8a774e6ae532a18d66eb191c"
+  },
+  "summary": {
+    "n": 29,
+    "errors": 0,
+    "hit_file": 0.9583333333333334,
+    "all_files_hit": 0.7916666666666666,
+    "hit_heading": 0.9166666666666666,
+    "evidence_any": 0.9166666666666666,
+    "evidence_all": 0.875,
+    "false_decline_rate": 0.0,
+    "pass_rate": 0.5862068965517241,
+    "mean_judge": 3.896551724137931,
+    "mean_fact_coverage": 0.7041666666666667,
+    "decline_rate": 0.13793103448275862,
+    "invalid_citation_rate": 0.0,
+    "uncited_rate": 0.0
+  },
+  "by_type": {
+    "exact_term": {
+      "n": 3,
+      "errors": 0,
+      "hit_file": 1.0,
+      "all_files_hit": 1.0,
+      "hit_heading": 1.0,
+      "evidence_any": 1.0,
+      "evidence_all": 1.0,
+      "false_decline_rate": 0.0,
+      "pass_rate": 1.0,
+      "mean_judge": 4.666666666666667,
+      "mean_fact_coverage": 0.8333333333333334,
+      "decline_rate": 0.0,
+      "invalid_citation_rate": 0.0,
+      "uncited_rate": 0.0
+    },
+    "multi": {
+      "n": 4,
+      "errors": 0,
+      "hit_file": 1.0,
+      "all_files_hit": 0.25,
+      "hit_heading": 0.75,
+      "evidence_any": 0.75,
+      "evidence_all": 0.5,
+      "false_decline_rate": 0.0,
+      "pass_rate": 0.0,
+      "mean_judge": 2.75,
+      "mean_fact_coverage": 0.5166666666666666,
+      "decline_rate": 0.0,
+      "invalid_citation_rate": 0.0,
+      "uncited_rate": 0.0
+    },
+    "single": {
+      "n": 15,
+      "errors": 0,
+      "hit_file": 0.9333333333333333,
+      "all_files_hit": 0.8666666666666667,
+      "hit_heading": 0.9333333333333333,
+      "evidence_any": 0.9333333333333333,
+      "evidence_all": 0.9333333333333333,
+      "false_decline_rate": 0.0,
+      "pass_rate": 0.6666666666666666,
+      "mean_judge": 4.133333333333334,
+      "mean_fact_coverage": 0.7222222222222222,
+      "decline_rate": 0.0,
+      "invalid_citation_rate": 0.0,
+      "uncited_rate": 0.0
+    },
+    "unanswerable": {
+      "n": 4,
+      "errors": 0,
+      "hit_file": null,
+      "all_files_hit": null,
+      "hit_heading": null,
+      "evidence_any": null,
+      "evidence_all": null,
+      "false_decline_rate": null,
+      "pass_rate": 0.75,
+      "mean_judge": 4,
+      "mean_fact_coverage": null,
+      "decline_rate": 1.0,
+      "invalid_citation_rate": null,
+      "uncited_rate": null
+    },
+    "vague": {
+      "n": 3,
+      "errors": 0,
+      "hit_file": 1.0,
+      "all_files_hit": 1.0,
+      "hit_heading": 1.0,
+      "evidence_any": 1.0,
+      "evidence_all": 1.0,
+      "false_decline_rate": 0.0,
+      "pass_rate": 0.3333333333333333,
+      "mean_judge": 3.3333333333333335,
+      "mean_fact_coverage": 0.75,
+      "decline_rate": 0.0,
+      "invalid_citation_rate": 0.0,
+      "uncited_rate": 0.0
+    }
+  },
+  "results": [
+    {
+      "id": "q1",
+      "type": "single",
+      "split": "dev",
+      "question": "A new version of one of my dependencies came out on PyPI last week, but uv sync keeps installing the old one. Is my lockfile broken?",
+      "gold_files": [
+        "concepts/projects/sync.md"
+      ],
+      "retrieved": [
+        "concepts/projects/sync.md::2",
+        "concepts/projects/sync.md::0",
+        "concepts/projects/layout.md::5",
+        "concepts/projects/sync.md::7",
+        "concepts/projects/sync.md::1",
+        "concepts/resolution.md::50",
+        "concepts/resolution.md::43",
+        "pip/compile.md::4"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "Your lockfile is not broken. The context states that uv will not consider lockfiles outdated when new versions of packages are released. Therefore, the lockfile needs to be explicitly updated if you want to upgrade dependencies to their latest versions. You can do this using the `uv lock` command or the `--upgrade` or `--upgrade-package` flags when running `uv lock`, `uv sync`, or `uv run` commands [1][4]. \n\nIf you want to upgrade a specific package, you can use the command:\n\n```console\n$ uv lock --upgrade-package <package>\n```\n\nOr to upgrade to a specific version:\n\n```console\n$ uv lock --upgrade-package <package>==<version>\n```\n\nIn summary, the lockfile is functioning as intended, and you need to manually update it to reflect the new versions of your dependencies [1][4].",
+      "declined": false,
+      "cited": [
+        1,
+        4
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly explains that the lockfile is not broken and describes how to upgrade packages using the appropriate commands. It includes all essential facts and even provides additional details on upgrading specific packages.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 1.0
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "split": "dev",
+      "question": "Every time I run uv sync it uninstalls a package I'd added to the venv by hand. How do I make it leave that alone?",
+      "gold_files": [
+        "concepts/projects/sync.md"
+      ],
+      "retrieved": [
+        "concepts/projects/sync.md::3",
+        "concepts/projects/config.md::8",
+        "concepts/projects/sync.md::4",
+        "concepts/projects/config.md::7",
+        "guides/migration/pip-to-project.md::18",
+        "guides/projects.md::7",
+        "concepts/projects/layout.md::1",
+        "getting-started/features.md::1"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "To prevent `uv sync` from uninstalling packages that are not selected for installation, you can use the `--inexact` flag. This flag allows `uv sync` to retain extraneous packages in the environment instead of removing them, which is the default behavior of `uv sync` that performs \"exact\" syncing [1][3]. \n\nHere\u2019s how you can run the command:\n\n```console\n$ uv sync --inexact\n```\n\nThis will ensure that any packages you added manually will not be removed during the sync process.",
+      "declined": false,
+      "cited": [
+        1,
+        3
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly explains the default behavior of `uv sync`, the removal of unselected packages, and the use of `--inexact` to retain extra packages. It covers all essential facts.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 1.0
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "split": "dev",
+      "question": "My repo has both a uv.toml and a [tool.uv] section in pyproject.toml. Which settings does uv actually use?",
+      "gold_files": [
+        "concepts/configuration-files.md"
+      ],
+      "retrieved": [
+        "concepts/configuration-files.md::1",
+        "concepts/configuration-files.md::2",
+        "concepts/configuration-files.md::0",
+        "concepts/configuration-files.md::6",
+        "pip/compatibility.md::2",
+        "guides/projects.md::3",
+        "concepts/configuration-files.md::3",
+        "concepts/configuration-files.md::4"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "If both `uv.toml` and `pyproject.toml` files are present in a directory, `uv` will read configuration from `uv.toml`, and the `[tool.uv]` section in the accompanying `pyproject.toml` will be ignored. Therefore, the settings from `uv.toml` take precedence over those in `pyproject.toml` [1][2]. \n\nAdditionally, if project-, user-, and system-level configuration files are found, the settings will be merged, with project-level configuration taking precedence over user-level configuration, and user-level configuration taking precedence over system-level configuration [2][7]. However, since `uv.toml` takes precedence over `pyproject.toml`, only the settings from `uv.toml` will be used in this case.",
+      "declined": false,
+      "cited": [
+        1,
+        2,
+        7
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly states that uv reads configuration from uv.toml and ignores the [tool.uv] section in pyproject.toml. It also provides additional information about configuration precedence, which is correct but not essential.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 1.0
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "split": "dev",
+      "question": "I added a cache mount to my Dockerfile for uv sync and now I get warnings that uv can't link files. How do I fix that?",
+      "gold_files": [
+        "guides/integration/docker.md"
+      ],
+      "retrieved": [
+        "guides/integration/docker.md::14",
+        "guides/integration/docker.md::15",
+        "concepts/cache.md::12",
+        "concepts/cache.md::1",
+        "concepts/cache.md::0",
+        "guides/integration/docker.md::16",
+        "guides/integration/docker.md::17",
+        "guides/integration/docker.md::19"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "To fix the warnings about uv not being able to link files when using a cache mount in your Dockerfile, you can change the `UV_LINK_MODE` environment variable. Setting `UV_LINK_MODE` to `copy` will silence these warnings since it allows uv to handle the cache and sync target being on separate file systems.\n\nHere is how you can set it in your Dockerfile:\n\n```dockerfile\nENV UV_LINK_MODE=copy\n```\n\nThis setting should be added before the `uv sync` command that utilizes the cache mount [1].",
+      "declined": false,
+      "cited": [
+        1
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly explains how to fix the issue by setting `ENV UV_LINK_MODE=copy` and provides the reason for the warning. It covers all essential facts.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 1.0
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "split": "dev",
+      "question": "Should I commit uv.lock and the .venv folder to git?",
+      "gold_files": [
+        "concepts/projects/layout.md"
+      ],
+      "retrieved": [
+        "guides/projects.md::4",
+        "concepts/projects/layout.md::4",
+        "concepts/projects/layout.md::1",
+        "concepts/projects/layout.md::3",
+        "guides/projects.md::3",
+        "guides/migration/pip-to-project.md::11",
+        "concepts/projects/layout.md::2",
+        "guides/migration/pip-to-project.md::18"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "You should commit the `uv.lock` file to version control, as it contains exact information about your project's dependencies and ensures consistent and reproducible installations across machines [1][2]. \n\nHowever, it is not recommended to include the `.venv` directory in version control. The `.venv` directory is automatically excluded from `git` with an internal `.gitignore` file [3][5].",
+      "declined": false,
+      "cited": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly states to commit uv.lock and not to commit .venv, and it mentions the automatic exclusion of .venv, covering all key facts.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 1.0
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "split": "dev",
+      "question": "In my CI container, uv pip install refuses to run because there's no virtual environment. I just want to install into the system Python. What do I do?",
+      "gold_files": [
+        "guides/integration/docker.md",
+        "guides/integration/github.md",
+        "pip/environments.md"
+      ],
+      "retrieved": [
+        "pip/compatibility.md::11",
+        "pip/environments.md::3",
+        "pip/environments.md::4",
+        "guides/integration/docker.md::21",
+        "pip/environments.md::0",
+        "guides/integration/docker.md::20",
+        "pip/environments.md::5",
+        "pip/environments.md::7"
+      ],
+      "hit_file": true,
+      "all_files_hit": false,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "To install into the system Python in your CI container using `uv pip install`, you can use the `--system` flag. This flag allows you to opt-in to mutating the system Python environment. Here\u2019s how you can do it:\n\n1. Use the command: \n   ```bash\n   uv pip install --system <package_name>\n   ```\n   This will install the specified package into the system Python environment [3][6].\n\n2. Alternatively, if you want to set the system Python environment by default, you can set the environment variable `UV_SYSTEM_PYTHON` to `1` in your Dockerfile:\n   ```dockerfile\n   ENV UV_SYSTEM_PYTHON=1\n   ```\n   This will make `uv` use the system Python environment by default for installations [6].\n\nKeep in mind that using the `--system` flag is generally recommended in continuous integration and containerized environments [3].",
+      "declined": false,
+      "cited": [
+        3,
+        6
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer includes both essential methods to install into the system Python (`--system` flag and `UV_SYSTEM_PYTHON=1`) and mentions the appropriateness of this approach in CI and containers.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 1.0
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "split": "dev",
+      "question": "uv publish to our private registry died halfway, and some files got uploaded. If I rerun it, will it fail on the files that are already there?",
+      "gold_files": [
+        "guides/package.md"
+      ],
+      "retrieved": [
+        "guides/package.md::7",
+        "guides/package.md::6",
+        "guides/package.md::8",
+        "guides/package.md::0",
+        "concepts/cache.md::13",
+        "concepts/indexes.md::18",
+        "guides/migration/pip-to-project.md::12",
+        "pip/compatibility.md::1"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "When you rerun the `uv publish` command, it will skip uploading files that are identical to files already in the registry. This means that existing identical files will be ignored, and you can retry the exact same command without worrying about those files that were already uploaded. Additionally, `uv` will handle raced parallel uploads, ensuring that the process is managed correctly [1]. \n\nHowever, it's important to note that existing files need to match exactly with those previously uploaded to the registry to be ignored [1].",
+      "declined": false,
+      "cited": [
+        1
+      ],
+      "invalid_citations": [],
+      "judge_score": 3,
+      "judge_reason": "The system answer correctly states that `uv` skips files identical to ones already in the registry, but it misses the essential detail about using `--check-url <index url>` for non-PyPI registries. [missing: For a non-PyPI registry, rerun with `--check-url <index url>`.; extra: On PyPI you can simply rerun the same command.]",
+      "passed": false,
+      "error": "",
+      "fact_coverage": 0.3333333333333333
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "split": "dev",
+      "question": "I ran uv run on a one-off script inside my project folder and it installed my whole project first. How do I skip that?",
+      "gold_files": [
+        "guides/scripts.md"
+      ],
+      "retrieved": [
+        "guides/scripts.md::2",
+        "getting-started/features.md::1",
+        "guides/projects.md::7",
+        "guides/scripts.md::7",
+        "guides/scripts.md::3",
+        "concepts/projects/run.md::2",
+        "concepts/projects/layout.md::2",
+        "guides/integration/docker.md::8"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "To skip the installation of your whole project when running `uv run` on a one-off script inside your project folder, you can use the `--no-project` flag. This flag must be provided before the script name. For example:\n\n```console\n$ uv run --no-project example.py\n```\n\nThis will allow you to run the script without installing the current project first [1].",
+      "declined": false,
+      "cited": [
+        1
+      ],
+      "invalid_citations": [],
+      "judge_score": 4,
+      "judge_reason": "The system answer correctly explains the use of the `--no-project` flag to skip project installation, which is essential. It misses the non-essential detail about inline `# /// script` metadata. [extra: If the script declares inline `# /// script` metadata, uv ignores the project's dependencies automatically]",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 0.5
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "split": "dev",
+      "question": "I installed an old ruff with uv tool install, and now uvx ruff also gives me the old version. How do I run the latest without uninstalling?",
+      "gold_files": [
+        "concepts/tools.md",
+        "guides/tools.md"
+      ],
+      "retrieved": [
+        "concepts/tools.md::3",
+        "concepts/tools.md::4",
+        "guides/tools.md::2",
+        "concepts/tools.md::2",
+        "guides/tools.md::5",
+        "guides/tools.md::1",
+        "guides/tools.md::0",
+        "concepts/tools.md::6"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "To run the latest version of Ruff without uninstalling the old version you installed with `uv tool install`, you can use the `@latest` suffix when invoking `uvx`. For example, you would run:\n\n```console\n$ uvx ruff@latest --version\n```\n\nThis command will fetch and run the latest version of Ruff, which is 0.6.2 in this case, without affecting the installed version [1][2]. \n\nAlternatively, you can also use the `--isolated` flag to ignore the installed version while avoiding a cache refresh:\n\n```console\n$ uvx --isolated ruff --version\n```\n\nThis will also run the latest version of Ruff [2].",
+      "declined": false,
+      "cited": [
+        1,
+        2
+      ],
+      "invalid_citations": [],
+      "judge_score": 4,
+      "judge_reason": "The system answer correctly provides the two essential methods to run the latest version without uninstalling: using `uvx ruff@latest` and `uvx --isolated ruff`. However, it incorrectly specifies a version number and misses mentioning that `uvx ruff@latest` refreshes the cache. [extra: uvx uses the installed version once a tool is installed; Running `uvx ruff@latest` refreshes the cache]",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 0.5
+    },
+    {
+      "id": "q13",
+      "type": "single",
+      "split": "dev",
+      "question": "My GitHub Actions matrix is supposed to test Python 3.10, 3.11 and 3.12, but every job uses the version from .python-version. How do I fix it?",
+      "gold_files": [
+        "guides/integration/github.md"
+      ],
+      "retrieved": [
+        "guides/integration/github.md::4",
+        "guides/integration/github.md::5",
+        "guides/integration/github.md::2",
+        "guides/integration/github.md::3",
+        "guides/integration/github.md::0",
+        "guides/integration/github.md::1",
+        "guides/integration/github.md::12",
+        "index.md::6"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "To ensure that your GitHub Actions matrix tests Python 3.10, 3.11, and 3.12 instead of the version specified in the `.python-version` file, you should use the `astral-sh/setup-uv` action to set the Python version explicitly. This action will override the Python version specified in the `.python-version` file.\n\nHere\u2019s how you can set it up in your workflow:\n\n1. Use the `astral-sh/setup-uv` action in your job steps.\n2. Set the `python-version` input to `${{ matrix.python-version }}` to dynamically use the version from the matrix.\n\nHere is an example configuration:\n\n```yaml\njobs:\n  build:\n    name: continuous-integration\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        python-version:\n          - \"3.10\"\n          - \"3.11\"\n          - \"3.12\"\n\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n\n      - name: Install uv and set the Python version\n        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0\n        with:\n          python-version: ${{ matrix.python-version }}\n```\n\nThis configuration will ensure that each job in the matrix uses the specified Python version instead of the one from the `.python-version` file [1][2]. \n\nAlternatively, if you are not using the `setup-uv` action, you can set the `UV_PYTHON` environment variable to the matrix version:\n\n```yaml\nenv:\n  UV_PYTHON: ${{ matrix.python-version }}\n```\n\nThis will also ensure that the correct Python version is used for each job [2].",
+      "declined": false,
+      "cited": [
+        1,
+        2
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly explains how to use the setup-uv action and the alternative method using the UV_PYTHON environment variable. It covers all essential facts.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 1.0
+    },
+    {
+      "id": "q15",
+      "type": "single",
+      "split": "dev",
+      "question": "Can I quickly check whether my code works with an older httpx without editing pyproject.toml?",
+      "gold_files": [
+        "concepts/projects/run.md"
+      ],
+      "retrieved": [
+        "concepts/projects/dependencies.md::2",
+        "concepts/projects/dependencies.md::1",
+        "concepts/projects/dependencies.md::3",
+        "concepts/projects/dependencies.md::4",
+        "concepts/projects/dependencies.md::18",
+        "concepts/projects/dependencies.md::11",
+        "pip/dependencies.md::0",
+        "concepts/projects/dependencies.md::0"
+      ],
+      "hit_file": false,
+      "all_files_hit": false,
+      "hit_heading": false,
+      "evidence_any": false,
+      "evidence_all": false,
+      "answer": "Yes, you can quickly check whether your code works with an older version of `httpx` without editing `pyproject.toml` by using the `uv add` command with a specific version constraint. For example, you can run:\n\n```console\n$ uv add \"httpx<0.27.2\"\n```\n\nThis command will add `httpx` with a constraint that specifies it must be an older version than `0.27.2`, allowing you to test your code against that version without directly modifying the `pyproject.toml` file. \n\nAdditionally, if you want to revert back to the original version after testing, you can simply run the command again with the desired version or remove the dependency using:\n\n```console\n$ uv remove httpx\n```\n\nThis approach allows you to manage dependencies dynamically without permanent changes to your configuration file [2][3][4].",
+      "declined": false,
+      "cited": [
+        2,
+        3,
+        4
+      ],
+      "invalid_citations": [],
+      "judge_score": 2,
+      "judge_reason": "The system answer suggests using `uv add` instead of `uv run --with`, which contradicts the reference. It does not mention the temporary nature of the `--with` option. [missing: Use `uv run --with httpx==0.25.0 <command>`; Version requested with `--with` is used for one run]",
+      "passed": false,
+      "error": "",
+      "fact_coverage": 0.0
+    },
+    {
+      "id": "e1",
+      "type": "exact_term",
+      "split": "dev",
+      "question": "What does `--no-install-project` do?",
+      "gold_files": [
+        "concepts/projects/sync.md",
+        "guides/integration/docker.md"
+      ],
+      "retrieved": [
+        "concepts/projects/sync.md::9",
+        "concepts/projects/sync.md::8",
+        "guides/integration/docker.md::16",
+        "guides/integration/docker.md::15",
+        "guides/integration/docker.md::18",
+        "guides/integration/docker.md::17",
+        "concepts/projects/config.md::21",
+        "concepts/projects/config.md::7"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "The `--no-install-project` flag is used with the `uv sync` command to prevent the installation of the current project. However, it does not prevent the installation of the project's dependencies; those will still be installed. This flag is useful in scenarios where you want to install dependencies without installing the project itself, which can be beneficial for optimizing build processes, such as when building Docker images [1][3][4]. \n\nIf this flag is used improperly, it can lead to a broken environment since a package may be missing its dependencies [1].",
+      "declined": false,
+      "cited": [
+        1,
+        3,
+        4
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly identifies the purpose of the `--no-install-project` flag and its use with `uv sync`. It also mentions the potential issue of missing dependencies, covering all essential facts.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 1.0
+    },
+    {
+      "id": "e3",
+      "type": "exact_term",
+      "split": "dev",
+      "question": "What's the difference between `--with` and `--with-executables-from` in uv tool install?",
+      "gold_files": [
+        "concepts/tools.md",
+        "guides/tools.md"
+      ],
+      "retrieved": [
+        "concepts/tools.md::8",
+        "guides/tools.md::6",
+        "concepts/tools.md::9",
+        "concepts/tools.md::7",
+        "guides/tools.md::7",
+        "concepts/projects/run.md::1",
+        "concepts/tools.md::6",
+        "concepts/tools.md::1"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "The difference between `--with` and `--with-executables-from` in `uv tool install` is as follows:\n\n- `--with` includes additional packages as dependencies but does not install their executables.\n- `--with-executables-from` includes both the packages as dependencies and installs their executables into the same tool environment, making them available on the `PATH` [1][3].",
+      "declined": false,
+      "cited": [
+        1,
+        3
+      ],
+      "invalid_citations": [],
+      "judge_score": 4,
+      "judge_reason": "The system answer correctly identifies the main differences between `--with` and `--with-executables-from`, but it misses the non-essential detail that both add packages to the tool's environment and does not provide the example usage. [extra: Both add packages to the tool's environment; Example usage of `uv tool install --with-executables-from ansible-core,ansible-lint ansible`]",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 0.5
+    },
+    {
+      "id": "e4",
+      "type": "exact_term",
+      "split": "dev",
+      "question": "What is `UV_PYTHON_ARCH` for?",
+      "gold_files": [
+        "concepts/python-versions.md"
+      ],
+      "retrieved": [
+        "concepts/python-versions.md::2",
+        "concepts/python-versions.md::23",
+        "concepts/python-versions.md::3",
+        "concepts/python-versions.md::17",
+        "guides/install-python.md::3",
+        "concepts/python-versions.md::21",
+        "pip/environments.md::3",
+        "concepts/indexes.md::14"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "`UV_PYTHON_ARCH` is used to select an architecture independently of the Python version. For example, setting `UV_PYTHON_ARCH=x86_64` makes `uv sync` use an `x86_64` interpreter while still honoring the project's Python version request. A request that includes an architecture or names an interpreter executable takes precedence over this setting [1][2].",
+      "declined": false,
+      "cited": [
+        1,
+        2
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly covers all the essential key facts from the reference, including the purpose of UV_PYTHON_ARCH and the example provided.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 1.0
+    },
+    {
+      "id": "m1",
+      "type": "multi",
+      "split": "dev",
+      "question": "Why does the Docker guide use `uv sync --frozen` for the first sync but `uv sync --locked` for the second one?",
+      "gold_files": [
+        "concepts/projects/sync.md",
+        "guides/integration/docker.md"
+      ],
+      "retrieved": [
+        "guides/integration/docker.md::18",
+        "guides/integration/docker.md::17",
+        "guides/integration/docker.md::16",
+        "guides/integration/docker.md::19",
+        "concepts/projects/sync.md::0",
+        "concepts/projects/sync.md::1",
+        "concepts/projects/sync.md::2",
+        "concepts/projects/sync.md::3"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "The Docker guide uses `uv sync --frozen` for the first sync because it cannot assert that the `uv.lock` file is up-to-date without the project and workspace member `pyproject.toml` files. Therefore, `--frozen` is used to skip the check during the initial sync. For the second sync, after all the workspace members have been copied, `uv sync --locked` is used to validate that the lockfile is correct for all workspace members, as the necessary files are now present to perform this check [1][2].",
+      "declined": false,
+      "cited": [
+        1,
+        2
+      ],
+      "invalid_citations": [],
+      "judge_score": 3,
+      "judge_reason": "The system answer correctly explains the use of `--frozen` and `--locked` but misses the detail that `--locked` errors if `uv.lock` doesn't match the project metadata. [missing: --locked errors if uv.lock doesn't match the project metadata]",
+      "passed": false,
+      "error": "",
+      "fact_coverage": 0.8
+    },
+    {
+      "id": "m2",
+      "type": "multi",
+      "split": "dev",
+      "question": "Should I run pytest with uvx pytest or uv run pytest? And how do I make sure pytest is installed for everyone working on the project?",
+      "gold_files": [
+        "concepts/projects/dependencies.md",
+        "concepts/projects/sync.md",
+        "concepts/tools.md"
+      ],
+      "retrieved": [
+        "guides/tools.md::1",
+        "concepts/tools.md::11",
+        "guides/migration/pip-to-project.md::18",
+        "concepts/projects/layout.md::1",
+        "concepts/projects/dependencies.md::24",
+        "concepts/projects/dependencies.md::28",
+        "guides/projects.md::7",
+        "getting-started/features.md::1"
+      ],
+      "hit_file": true,
+      "all_files_hit": false,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "You should run `pytest` with `uv run pytest` instead of `uvx pytest`. This is because when running a tool like `pytest` that requires your project to be installed, `uv run` ensures that it is executed in the context of your project environment. Using `uvx` would run `pytest` in a virtual environment that is isolated from your project, which is not recommended in this case [1].\n\nTo ensure that `pytest` is installed for everyone working on the project, you should declare it as a dependency in your project's `pyproject.toml` file. You can create a `dev` group for development dependencies, which includes `pytest`, like this:\n\n```toml\n[dependency-groups]\ndev = [\n  \"pytest >=8.1.1,<9\"\n]\n```\n\nThis way, when team members set up the project, they can install the dependencies, including `pytest`, ensuring that everyone has the same version [5].",
+      "declined": false,
+      "cited": [
+        1,
+        5
+      ],
+      "invalid_citations": [],
+      "judge_score": 3,
+      "judge_reason": "The system answer correctly explains why to use `uv run pytest` and mentions the `dev` group, but it misses the specific command `uv add --dev pytest` to ensure pytest is installed for everyone. [missing: Add pytest with `uv add --dev pytest`.; extra: `uv run` and `uv sync` include `dev` group by default.]",
+      "passed": false,
+      "error": "",
+      "fact_coverage": 0.6
+    },
+    {
+      "id": "m4",
+      "type": "multi",
+      "split": "dev",
+      "question": "In a uv workspace, I put [tool.uv] settings and a [tool.uv.sources] entry in a member's pyproject.toml. Which of them does uv actually use?",
+      "gold_files": [
+        "concepts/configuration-files.md",
+        "concepts/projects/workspaces.md"
+      ],
+      "retrieved": [
+        "concepts/projects/workspaces.md::4",
+        "concepts/projects/workspaces.md::5",
+        "concepts/projects/workspaces.md::3",
+        "concepts/projects/workspaces.md::1",
+        "concepts/projects/workspaces.md::0",
+        "concepts/projects/dependencies.md::32",
+        "concepts/projects/dependencies.md::8",
+        "concepts/projects/dependencies.md::17"
+      ],
+      "hit_file": true,
+      "all_files_hit": false,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": false,
+      "answer": "In a uv workspace, if a workspace member provides `tool.uv.sources` for a dependency, it will ignore any `tool.uv.sources` for the same dependency in the workspace root. This means that the settings in the member's `pyproject.toml` take precedence over those in the workspace root for that specific dependency. However, if the member does not provide its own `tool.uv.sources` entry for a dependency, it will use the one defined in the workspace root [2][5].\n\nAdditionally, any `tool.uv` settings defined in the member's `pyproject.toml` will be respected, but the context does not specify any particular precedence rules for other `tool.uv` settings beyond the `sources` entries [1][2][4].",
+      "declined": false,
+      "cited": [
+        2,
+        5,
+        1,
+        4
+      ],
+      "invalid_citations": [],
+      "judge_score": 2,
+      "judge_reason": "The system answer correctly states that `tool.uv.sources` in a member overrides the root's source for that dependency, but incorrectly claims that member's general `[tool.uv]` settings are respected, which contradicts the reference. [missing: uv ignores the member's general `[tool.uv]` settings; uv reads configuration only from the workspace root]",
+      "passed": false,
+      "error": "",
+      "fact_coverage": 0.3333333333333333
+    },
+    {
+      "id": "m5",
+      "type": "multi",
+      "split": "dev",
+      "question": "I'm moving from uv pip to a uv project. With uv pip, `uv pip sync` removes extra packages and `uv pip install` doesn't. What are the equivalents in the project commands?",
+      "gold_files": [
+        "concepts/projects/sync.md",
+        "pip/compile.md"
+      ],
+      "retrieved": [
+        "pip/compile.md::4",
+        "guides/migration/pip-to-project.md::0",
+        "concepts/projects/config.md::8",
+        "concepts/configuration-files.md::6",
+        "getting-started/features.md::4",
+        "getting-started/features.md::3",
+        "index.md::7",
+        "pip/compatibility.md::0"
+      ],
+      "hit_file": true,
+      "all_files_hit": false,
+      "hit_heading": false,
+      "evidence_any": false,
+      "evidence_all": false,
+      "answer": "In the uv project commands, the equivalent of `uv pip sync`, which removes extraneous packages from the environment, is also `uv sync`. However, it is important to note that `uv sync` will remove extraneous packages by default, which may leave the system in a broken state [3]. \n\nOn the other hand, the equivalent of `uv pip install`, which does not remove already installed packages unless they conflict with the lockfile, is not explicitly stated in the context. The context does not provide a direct equivalent command for installing packages without removing existing ones in the project workflow.\n\nTo summarize:\n- `uv pip sync` (removes extra packages) is equivalent to `uv sync` in the project commands.\n- The context does not specify a direct equivalent for `uv pip install` in the project commands.",
+      "declined": false,
+      "cited": [
+        3
+      ],
+      "invalid_citations": [],
+      "judge_score": 3,
+      "judge_reason": "The system answer correctly identifies `uv sync` as the equivalent of `uv pip sync` and its default behavior. However, it fails to mention `uv run` as the equivalent of `uv pip install` and its default behavior, which are essential facts. [missing: `uv run` is inexact by default, like `uv pip install`; `uv run` adds what's missing but leaves extras; extra: `--inexact` turns off exact syncing for `uv sync`; `--exact` turns exact syncing on for `uv run`]",
+      "passed": false,
+      "error": "",
+      "fact_coverage": 0.3333333333333333
+    },
+    {
+      "id": "t1",
+      "type": "unanswerable",
+      "split": "dev",
+      "question": "How do I cap the uv cache at a fixed size, like 5 GB, so old entries get evicted automatically?",
+      "gold_files": [],
+      "retrieved": [
+        "concepts/cache.md::11",
+        "concepts/cache.md::8",
+        "guides/integration/github.md::8",
+        "concepts/cache.md::9",
+        "guides/integration/github.md::7",
+        "concepts/cache.md::10",
+        "concepts/cache.md::0",
+        "concepts/cache.md::1"
+      ],
+      "hit_file": null,
+      "all_files_hit": null,
+      "hit_heading": null,
+      "evidence_any": null,
+      "evidence_all": null,
+      "answer": "The provided documentation does not say. \n\nIt does mention that `uv cache prune --ci` can be used to minimize the cache size in continuous integration environments [3]. Additionally, `uv cache clean` removes all cache entries, while `uv cache prune` removes unused entries [2][4]. However, there is no specific mention of capping the cache size or automatically evicting old entries based on a size limit.",
+      "declined": true,
+      "cited": [
+        3,
+        2,
+        4
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly states that the documentation does not describe a cache size limit or automatic eviction, and it suggests manual alternatives without inventing a setting.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": null
+    },
+    {
+      "id": "t3",
+      "type": "unanswerable",
+      "split": "dev",
+      "question": "Can I limit how many packages uv downloads at the same time? It's saturating my connection.",
+      "gold_files": [],
+      "retrieved": [
+        "concepts/resolution.md::46",
+        "concepts/resolution.md::43",
+        "concepts/resolution.md::38",
+        "concepts/resolution.md::44",
+        "concepts/resolution.md::25",
+        "concepts/projects/sync.md::4",
+        "pip/environments.md::0",
+        "index.md::8"
+      ],
+      "hit_file": null,
+      "all_files_hit": null,
+      "hit_heading": null,
+      "evidence_any": null,
+      "evidence_all": null,
+      "answer": "The provided documentation does not say. \n\nHowever, it does mention that `uv` supports various options for managing package installations and resolutions, such as using flags like `--inexact` and `--exact` for syncing packages [6]. Additionally, it discusses dependency constraints and resolution strategies, but does not specify any settings related to limiting the number of simultaneous downloads.",
+      "declined": true,
+      "cited": [
+        6
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly states that the documentation does not cover a download concurrency limit and does not invent any flags or settings related to it.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": null
+    },
+    {
+      "id": "t5",
+      "type": "unanswerable",
+      "split": "dev",
+      "question": "How do I get uv publish to GPG-sign my packages before uploading?",
+      "gold_files": [],
+      "retrieved": [
+        "guides/package.md::5",
+        "guides/package.md::8",
+        "guides/package.md::7",
+        "guides/package.md::0",
+        "guides/integration/github.md::12",
+        "guides/package.md::9",
+        "guides/integration/github.md::15",
+        "guides/integration/github.md::14"
+      ],
+      "hit_file": null,
+      "all_files_hit": null,
+      "hit_heading": null,
+      "evidence_any": null,
+      "evidence_all": null,
+      "answer": "The provided documentation does not say. \n\nIt does mention that `uv publish` supports uploading attestations to registries that support them, and that attestations must be created separately before publishing [2][6]. However, there is no information regarding GPG-signing packages before uploading.",
+      "declined": true,
+      "cited": [
+        2,
+        6
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly states that the documentation does not cover GPG signing and mentions that `uv publish` uploads attestations, which aligns with the reference. It does not present attestations as GPG signing.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": null
+    },
+    {
+      "id": "t6",
+      "type": "unanswerable",
+      "split": "dev",
+      "question": "Can I give uv run a time limit so my script gets killed if it runs longer than 60 seconds?",
+      "gold_files": [],
+      "retrieved": [
+        "guides/scripts.md::10",
+        "guides/scripts.md::0",
+        "getting-started/features.md::1",
+        "concepts/resolution.md::49",
+        "concepts/projects/run.md::4",
+        "concepts/projects/run.md::3",
+        "guides/scripts.md::3",
+        "guides/scripts.md::2"
+      ],
+      "hit_file": null,
+      "all_files_hit": null,
+      "hit_heading": null,
+      "evidence_any": null,
+      "evidence_all": null,
+      "answer": "The provided documentation does not say. \n\nHowever, it does mention that `uv` is responsible for forwarding signals to the child process, which may include handling termination signals, but it does not specify any built-in functionality for setting a time limit on script execution.",
+      "declined": true,
+      "cited": [],
+      "invalid_citations": [],
+      "judge_score": 1,
+      "judge_reason": "The system_answer correctly states that the documentation does not describe a time limit for uv run, but it incorrectly mentions signal forwarding, which the reference specifies must not be presented as the answer.",
+      "passed": false,
+      "error": "",
+      "fact_coverage": null
+    },
+    {
+      "id": "q16",
+      "type": "single",
+      "split": "dev",
+      "question": "I added our company's internal index. A package exists both there and on PyPI, and PyPI has a newer version, but uv only ever picks the internal one. Why?",
+      "gold_files": [
+        "concepts/indexes.md"
+      ],
+      "retrieved": [
+        "pip/compatibility.md::6",
+        "pip/compatibility.md::5",
+        "concepts/indexes.md::9",
+        "concepts/indexes.md::10",
+        "pip/compatibility.md::7",
+        "pip/compatibility.md::4",
+        "concepts/indexes.md::0",
+        "concepts/indexes.md::1"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "uv is designed to prioritize packages from an internal index over those from PyPI to prevent \"dependency confusion\" attacks. When a package exists on both the internal index and PyPI, uv will always install the package from the internal index, regardless of whether a newer version is available on PyPI. This behavior is intentional to ensure that the internal package is used instead of a potentially malicious version from PyPI with the same name [1][3][4].\n\nAdditionally, uv's default index strategy is `first-index`, which means it stops searching as soon as it finds a match on the first index that contains the package, limiting the candidate versions to those present on that index [2][5]. Therefore, even if a newer version exists on PyPI, uv will not consider it once it finds the package on the internal index.",
+      "declined": false,
+      "cited": [
+        1,
+        3,
+        4,
+        2,
+        5
+      ],
+      "invalid_citations": [],
+      "judge_score": 3,
+      "judge_reason": "The system answer correctly explains the default `first-index` strategy and its purpose, but it misses the fact that the strategy can be changed with `--index-strategy` or `UV_INDEX_STRATEGY`. [missing: You can change it with `--index-strategy` or `UV_INDEX_STRATEGY`.; extra: Changing the strategy brings back the risk.]",
+      "passed": false,
+      "error": "",
+      "fact_coverage": 0.6
+    },
+    {
+      "id": "q17",
+      "type": "single",
+      "split": "dev",
+      "question": "How do I give uv the password for our private index without putting it in pyproject.toml?",
+      "gold_files": [
+        "concepts/indexes.md"
+      ],
+      "retrieved": [
+        "concepts/indexes.md::12",
+        "concepts/indexes.md::13",
+        "concepts/indexes.md::11",
+        "concepts/indexes.md::0",
+        "concepts/configuration-files.md::1",
+        "concepts/indexes.md::9",
+        "concepts/indexes.md::15",
+        "concepts/indexes.md::18"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "You can provide the password for your private index without putting it in the `pyproject.toml` file by setting environment variables. Specifically, you would set the `UV_INDEX_<INDEX_NAME>_PASSWORD` environment variable, where `<INDEX_NAME>` is the uppercase version of your index name with non-alphanumeric characters replaced by underscores.\n\nFor example, if your index is named `internal-proxy`, you would set the password like this:\n\n```sh\nexport UV_INDEX_INTERNAL_PROXY_PASSWORD=your_password\n```\n\nAdditionally, you would also need to set the username using the `UV_INDEX_<INDEX_NAME>_USERNAME` environment variable in a similar manner:\n\n```sh\nexport UV_INDEX_INTERNAL_PROXY_USERNAME=your_username\n```\n\nThis method allows you to avoid storing sensitive information in plaintext within the `pyproject.toml` file [1][2].",
+      "declined": false,
+      "cited": [
+        1,
+        2
+      ],
+      "invalid_citations": [],
+      "judge_score": 3,
+      "judge_reason": "The system answer correctly explains setting environment variables for username and password, and how to format the index name. However, it misses the essential step of defining the index by name without credentials. [missing: Define the index by name without credentials; extra: Credentials are never written to uv.lock; uv can also find credentials through netrc or keyring]",
+      "passed": false,
+      "error": "",
+      "fact_coverage": 0.4
+    },
+    {
+      "id": "q18",
+      "type": "single",
+      "split": "dev",
+      "question": "What's the actual difference between uv init and uv init --lib?",
+      "gold_files": [
+        "concepts/projects/init.md"
+      ],
+      "retrieved": [
+        "concepts/projects/init.md::0",
+        "concepts/projects/init.md::3",
+        "concepts/projects/init.md::11",
+        "concepts/projects/init.md::1",
+        "concepts/projects/init.md::10",
+        "concepts/projects/config.md::4",
+        "guides/projects.md::0",
+        "guides/projects.md::1"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "The command `uv init` creates a project for an application by default, while `uv init --lib` creates a project for a library. \n\nWhen using `uv init`, the project structure includes a source directory (`src/<project_name>/`) and a `pyproject.toml` file that defines the application, including entry points for command execution. The command can be executed with `uv run` [1][2][4].\n\nIn contrast, when using `uv init --lib`, the project is intended to provide functions and objects for other projects to consume, and it is meant to be built and distributed, such as by uploading to PyPI. Libraries always require a packaged project, and a `py.typed` marker is included to indicate that types can be read from the library [2][4].\n\nAdditionally, both commands can utilize options like `--bare` or `--no-package`, but the default behavior differs based on whether an application or library is being created [1][3][6].",
+      "declined": false,
+      "cited": [
+        1,
+        2,
+        4,
+        3,
+        6
+      ],
+      "invalid_citations": [],
+      "judge_score": 3,
+      "judge_reason": "The system answer correctly identifies the main differences between `uv init` and `uv init --lib`, but it misses the fact that both create a src/ layout with a build system and that `--lib` has no command entry. It also doesn't mention that `--lib` module exposes a simple function instead. [missing: Both create a src/ layout with a build system.; `--lib` has no command entry.; extra: `--lib` module exposes a simple function instead.]",
+      "passed": false,
+      "error": "",
+      "fact_coverage": 0.5
+    },
+    {
+      "id": "q19",
+      "type": "single",
+      "split": "dev",
+      "question": "uv self update tells me self-updates are disabled. How do I upgrade uv?",
+      "gold_files": [
+        "getting-started/installation.md"
+      ],
+      "retrieved": [
+        "getting-started/installation.md::4",
+        "getting-started/installation.md::5",
+        "getting-started/features.md::4",
+        "getting-started/features.md::5",
+        "concepts/projects/sync.md::7",
+        "concepts/projects/sync.md::6",
+        "guides/install-python.md::5",
+        "guides/projects.md::5"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "When uv is installed via the standalone installer, you can upgrade it by running the command:\n\n```console\n$ uv self update\n```\n\nHowever, if uv was installed using another method, self-updates are disabled. In that case, you should use the package manager's upgrade method instead. For example, if you used `pip` to install uv, you would upgrade it with:\n\n```console\n$ pip install --upgrade uv\n```\n\nAdditionally, if you want to disable the behavior of modifying your shell profiles during the self-update, you can set the environment variable `UV_NO_MODIFY_PATH=1` before running the update command [1][2].",
+      "declined": false,
+      "cited": [
+        1,
+        2
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly states that self-update only works with the standalone installer and that other methods require using the package manager. It also provides the example command for pip, which is non-essential.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 1.0
+    },
+    {
+      "id": "v1",
+      "type": "vague",
+      "split": "dev",
+      "question": "uv sync deleted my packages",
+      "gold_files": [
+        "concepts/projects/sync.md"
+      ],
+      "retrieved": [
+        "concepts/projects/sync.md::3",
+        "concepts/projects/sync.md::4",
+        "concepts/projects/sync.md::6",
+        "concepts/projects/config.md::8",
+        "concepts/projects/sync.md::0",
+        "guides/integration/docker.md::17",
+        "concepts/projects/config.md::25",
+        "concepts/projects/sync.md::2"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "By default, `uv sync` performs \"exact\" syncing, which means it will remove any packages that are not selected for installation. This behavior can lead to the deletion of packages that are considered extraneous [1][2]. \n\nIf you want to retain extraneous packages during the sync process, you can use the `--inexact` flag with the command:\n\n```console\n$ uv sync --inexact\n```\n\nThis will ensure that all required packages are installed without removing any extraneous packages [2]. \n\nAdditionally, if you are syncing the environment and want to avoid removing packages, you should be aware that `uv run` uses \"inexact\" syncing by default, which does not remove extraneous packages [2]. \n\nIf you are targeting a specific environment, be cautious with the `UV_PROJECT_ENVIRONMENT` setting, as it can overwrite the environment across multiple projects if not used carefully [4].",
+      "declined": false,
+      "cited": [
+        1,
+        2,
+        4
+      ],
+      "invalid_citations": [],
+      "judge_score": 4,
+      "judge_reason": "The system answer correctly explains the default behavior of `uv sync` and the use of `--inexact` to retain extra packages. However, it misses the non-essential detail about using `uv add` to declare packages. [extra: Add them with `uv add`]",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 0.75
+    },
+    {
+      "id": "v2",
+      "type": "vague",
+      "split": "dev",
+      "question": "uvx stuck on old version",
+      "gold_files": [
+        "concepts/tools.md",
+        "guides/tools.md"
+      ],
+      "retrieved": [
+        "concepts/tools.md::3",
+        "concepts/tools.md::4",
+        "guides/tools.md::3",
+        "guides/tools.md::2",
+        "getting-started/installation.md::7",
+        "getting-started/installation.md::8",
+        "concepts/tools.md::2",
+        "guides/tools.md::0"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "If `uvx` is stuck on an old version of a tool, it may be due to the caching mechanism. `uvx` will use the cached version of the tool unless a different version is requested, the cache is pruned, or the cache is refreshed [1][7]. \n\nTo resolve this, you can:\n\n1. Request a specific version of the tool using the `@` syntax, for example:\n   ```console\n   $ uvx ruff@0.6.0 --version\n   ```\n   This will run the specified version [1].\n\n2. To get the latest version and refresh the cache, use the `@latest` suffix:\n   ```console\n   $ uvx ruff@latest --version\n   ```\n   This will ensure that the latest version is used [1].\n\n3. Alternatively, you can use the `--isolated` flag to ignore the installed version and avoid refreshing the cache:\n   ```console\n   $ uvx --isolated ruff --version\n   ```\n   This will also run the latest version available [2].\n\nIf you want to ensure that `uvx` is not using an outdated cached version, you can refresh the cache or specify the desired version explicitly.",
+      "declined": false,
+      "cited": [
+        1,
+        7,
+        2
+      ],
+      "invalid_citations": [],
+      "judge_score": 3,
+      "judge_reason": "The system answer covers the caching mechanism, using `@latest`, and `--isolated` options, but misses the detail about using an installed version if installed with `uv tool install`. [missing: uses an installed version if the tool was installed with `uv tool install`]",
+      "passed": false,
+      "error": "",
+      "fact_coverage": 0.75
+    },
+    {
+      "id": "v3",
+      "type": "vague",
+      "split": "dev",
+      "question": "uv won't install my dependencies",
+      "gold_files": [],
+      "retrieved": [
+        "concepts/projects/workspaces.md::9",
+        "concepts/cache.md::6",
+        "concepts/projects/config.md::25",
+        "concepts/resolution.md::37",
+        "concepts/resolution.md::38",
+        "concepts/projects/dependencies.md::2",
+        "concepts/projects/dependencies.md::4",
+        "concepts/projects/config.md::22"
+      ],
+      "hit_file": null,
+      "all_files_hit": null,
+      "hit_heading": null,
+      "evidence_any": null,
+      "evidence_all": null,
+      "answer": "The context provides several scenarios that could explain why `uv` might not install dependencies:\n\n1. **Conflicting Dependencies**: If there are conflicting dependencies declared in optional dependencies, `uv` will fail to resolve the requirements. For example, if you have two optional dependencies that require different versions of the same package, `uv` will not be able to find a solution and will return an error. This can happen if you have something like:\n   ```toml\n   [project.optional-dependencies]\n   extra1 = [\"numpy==2.1.2\"]\n   extra2 = [\"numpy==2.0.0\"]\n   ```\n   Running `uv lock` in this case would fail due to the incompatibility between `extra1` and `extra2` [4][5].\n\n2. **Unsatisfiable Requirements**: If you try to add a dependency that cannot be resolved, such as specifying a version that does not exist, `uv` will display an error. For example:\n   ```console\n   $ uv add \"httpx>9999\"\n   ```\n   This would fail because only versions up to `httpx<=1.0.0b0` are available [6].\n\n3. **Dynamic Metadata Not Covered**: If your project uses dynamic metadata that isn't covered by the `tool.uv.cache-keys`, you may need to force a rebuild and reinstall by adding the project to the `tool.uv.reinstall-package` list. This ensures that the package is rebuilt and reinstalled on every run, which might be necessary if the dependencies are not being recognized correctly [2].\n\n4. **Build Isolation Issues**: If you have specified packages that should not use build isolation, ensure that their build dependencies are installed beforehand. For example, if you have:\n   ```toml\n   [tool.uv]\n   no-build-isolation-package = [\"flash-attn\"]\n   ```\n   You need to ensure that any required build dependencies are installed before running `uv sync` [3][8].\n\nThese are some of the reasons why `uv` might not install your dependencies. If you have a specific error message or scenario, that could help narrow down the issue further.",
+      "declined": false,
+      "cited": [
+        4,
+        5,
+        6,
+        2,
+        3,
+        8
+      ],
+      "invalid_citations": [],
+      "judge_score": 3,
+      "judge_reason": "The system_answer lists several potential causes for the issue, which aligns with the behavior description. However, it does not ask for the error message or details, which is a key part of the expected behavior.",
+      "passed": false,
+      "error": "",
+      "fact_coverage": null
+    }
+  ]
+}

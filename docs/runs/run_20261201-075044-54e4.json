@@ -1,0 +1,453 @@
+{
+  "run_id": "20261201-075044-54e4",
+  "notes": "FINAL heldout",
+  "config": {
+    "split": "heldout",
+    "limit": null,
+    "k": 5,
+    "embedding_model": "text-embedding-3-small",
+    "answer_model": "gpt-4o-mini",
+    "judge_model": "gpt-4o",
+    "chunk_size": 1000,
+    "overlap": 200,
+    "index_chunks": 437,
+    "dataset_sha256": "cb84e0f0722b0fa36affc2f129b246d992428902baab6fc111aca565d62baa3f",
+    "retrieval": "hybrid+rerank",
+    "w_dense": 0.5,
+    "fusion_depth": 20,
+    "rerank_model": "gpt-4o-mini",
+    "evidence_sha256": "548c807e426573cc2ce3647f1bb7d6d7bd028b8bab6164552520f576c1befcb2",
+    "prompt_sha256": "71205bcfedc1fffa13f69903fc567c38ed731f5f8a774e6ae532a18d66eb191c",
+    "clarify": false,
+    "clarify_model": null,
+    "clarify_prompt_sha256": null
+  },
+  "summary": {
+    "n": 9,
+    "errors": 0,
+    "hit_file": 1.0,
+    "all_files_hit": 0.8571428571428571,
+    "hit_heading": 0.7142857142857143,
+    "evidence_any": 0.8571428571428571,
+    "evidence_all": 0.8571428571428571,
+    "false_decline_rate": 0.0,
+    "pass_rate": 0.6666666666666666,
+    "mean_judge": 4.111111111111111,
+    "mean_fact_coverage": 0.7404761904761905,
+    "decline_rate": 0.2222222222222222,
+    "invalid_citation_rate": 0.0,
+    "uncited_rate": 0.0,
+    "clarified": 0,
+    "clarify_rate": 0.0,
+    "false_clarification_rate": 0.0
+  },
+  "by_type": {
+    "exact_term": {
+      "n": 1,
+      "errors": 0,
+      "hit_file": 1.0,
+      "all_files_hit": 0.0,
+      "hit_heading": 1.0,
+      "evidence_any": 1.0,
+      "evidence_all": 1.0,
+      "false_decline_rate": 0.0,
+      "pass_rate": 1.0,
+      "mean_judge": 4,
+      "mean_fact_coverage": 0.8,
+      "decline_rate": 0.0,
+      "invalid_citation_rate": 0.0,
+      "uncited_rate": 0.0,
+      "clarified": 0,
+      "clarify_rate": 0.0,
+      "false_clarification_rate": 0.0
+    },
+    "multi": {
+      "n": 1,
+      "errors": 0,
+      "hit_file": 1.0,
+      "all_files_hit": 1.0,
+      "hit_heading": 1.0,
+      "evidence_any": 1.0,
+      "evidence_all": 1.0,
+      "false_decline_rate": 0.0,
+      "pass_rate": 1.0,
+      "mean_judge": 4,
+      "mean_fact_coverage": 0.8,
+      "decline_rate": 0.0,
+      "invalid_citation_rate": 0.0,
+      "uncited_rate": 0.0,
+      "clarified": 0,
+      "clarify_rate": 0.0,
+      "false_clarification_rate": 0.0
+    },
+    "single": {
+      "n": 4,
+      "errors": 0,
+      "hit_file": 1.0,
+      "all_files_hit": 1.0,
+      "hit_heading": 0.5,
+      "evidence_any": 0.75,
+      "evidence_all": 0.75,
+      "false_decline_rate": 0.0,
+      "pass_rate": 0.5,
+      "mean_judge": 4,
+      "mean_fact_coverage": 0.6875,
+      "decline_rate": 0.0,
+      "invalid_citation_rate": 0.0,
+      "uncited_rate": 0.0,
+      "clarified": 0,
+      "clarify_rate": 0.0,
+      "false_clarification_rate": 0.0
+    },
+    "unanswerable": {
+      "n": 2,
+      "errors": 0,
+      "hit_file": null,
+      "all_files_hit": null,
+      "hit_heading": null,
+      "evidence_any": null,
+      "evidence_all": null,
+      "false_decline_rate": null,
+      "pass_rate": 1.0,
+      "mean_judge": 5,
+      "mean_fact_coverage": null,
+      "decline_rate": 1.0,
+      "invalid_citation_rate": null,
+      "uncited_rate": null,
+      "clarified": 0,
+      "clarify_rate": 0.0,
+      "false_clarification_rate": null
+    },
+    "vague": {
+      "n": 1,
+      "errors": 0,
+      "hit_file": 1.0,
+      "all_files_hit": 1.0,
+      "hit_heading": 1.0,
+      "evidence_any": 1.0,
+      "evidence_all": 1.0,
+      "false_decline_rate": 0.0,
+      "pass_rate": 0.0,
+      "mean_judge": 3,
+      "mean_fact_coverage": 0.8333333333333334,
+      "decline_rate": 0.0,
+      "invalid_citation_rate": 0.0,
+      "uncited_rate": 0.0,
+      "clarified": 0,
+      "clarify_rate": 0.0,
+      "false_clarification_rate": 0.0
+    }
+  },
+  "results": [
+    {
+      "id": "q2",
+      "type": "single",
+      "split": "heldout",
+      "question": "I rebuilt a wheel into my --find-links folder with the same filename, but uv keeps installing the old build. What's going on?",
+      "gold_files": [
+        "concepts/cache.md"
+      ],
+      "retrieved": [
+        "concepts/cache.md::1",
+        "concepts/cache.md::2",
+        "pip/compatibility.md::29",
+        "concepts/cache.md::0",
+        "concepts/indexes.md::21"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "When you replace a file with new contents under the same name in a `--find-links` directory, uv assumes the index contents are immutable and will not pick up the new file until the cache is refreshed. This is because uv caches each file by name for flat indexes, which includes those specified using the `--find-links` option [1][4].\n\nTo resolve this issue, you can clear the cache entirely by running `uv cache clean`, or clear the cache for the specific package by running `uv cache clean <package-name>`. For example, if the package is named `ruff`, you would run `uv cache clean ruff`. Additionally, you can force uv to revalidate cached data for all dependencies by passing the `--refresh` flag to any command (e.g., `uv sync --refresh` or `uv pip install --refresh ...`). If you want to revalidate cached data for a specific dependency, you can use the `--refresh-package` flag (e.g., `uv sync --refresh-package ruff`) [1][2].",
+      "declined": false,
+      "cited": [
+        1,
+        4,
+        2
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly identifies that uv assumes flat-index contents never change and caches files by name, requiring a cache refresh to pick up replaced files. It also provides methods to refresh the cache, covering all essential facts.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 1.0,
+      "clarified": false
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "split": "heldout",
+      "question": "Two packages in my repo need incompatible versions of the same library. Can I still put them in one uv workspace?",
+      "gold_files": [
+        "concepts/projects/workspaces.md"
+      ],
+      "retrieved": [
+        "concepts/resolution.md::38",
+        "concepts/resolution.md::39",
+        "concepts/resolution.md::37",
+        "concepts/resolution.md::41",
+        "concepts/projects/workspaces.md::0"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": false,
+      "evidence_any": false,
+      "evidence_all": false,
+      "answer": "You cannot install two packages in the same uv workspace if they require incompatible versions of the same library. The documentation states that uv requires all workspace members to be compatible with each other, and conflicts can be declared across workspace members. If there are conflicting dependencies, such as two packages requiring different versions of a library, they will not be installable together in the workspace [2][4]. \n\nFor example, if one package requires `numpy==2.1.2` and another requires `numpy==2.0.0`, you would encounter issues when trying to resolve dependencies, and the workspace root cannot define both packages as dependencies [3][4].",
+      "declined": false,
+      "cited": [
+        2,
+        4,
+        3
+      ],
+      "invalid_citations": [],
+      "judge_score": 3,
+      "judge_reason": "The system answer correctly states that a workspace cannot have members with conflicting requirements, but it misses the essential fact about the shared lockfile. It also does not mention making each package its own project or using path dependencies. [missing: A workspace shares a single lockfile.; extra: Make each package its own project.; Connect them with path dependencies in `tool.uv.sources`.]",
+      "passed": false,
+      "error": "",
+      "fact_coverage": 0.25,
+      "clarified": false
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "split": "heldout",
+      "question": "I ran uv python upgrade 3.10, but one of my virtual environments is still on the old patch version. Why?",
+      "gold_files": [
+        "concepts/python-versions.md"
+      ],
+      "retrieved": [
+        "concepts/python-versions.md::8",
+        "concepts/python-versions.md::9",
+        "guides/install-python.md::5",
+        "concepts/python-versions.md::7",
+        "guides/install-python.md::2"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "The virtual environment is still on the old patch version because if it was created with an explicitly requested patch version (for example, using `uv venv -p 3.10.8`), it will not be transparently upgraded to a new version. This means that the upgrade command does not affect virtual environments that were specifically set to a certain patch version [1][2].",
+      "declined": false,
+      "cited": [
+        1,
+        2
+      ],
+      "invalid_citations": [],
+      "judge_score": 3,
+      "judge_reason": "The system answer correctly explains that environments created with an explicit patch version aren't upgraded automatically, but it misses the fact about environments made from a resolved interpreter path. [missing: Environments made from a resolved interpreter path aren't upgraded automatically.]",
+      "passed": false,
+      "error": "",
+      "fact_coverage": 0.5,
+      "clarified": false
+    },
+    {
+      "id": "q14",
+      "type": "single",
+      "split": "heldout",
+      "question": "I set index-url under [tool.uv.pip] in pyproject.toml, but uv sync still pulls from PyPI. Why?",
+      "gold_files": [
+        "concepts/configuration-files.md"
+      ],
+      "retrieved": [
+        "concepts/configuration-files.md::6",
+        "concepts/indexes.md::0",
+        "concepts/configuration-files.md::1",
+        "concepts/indexes.md::1",
+        "concepts/indexes.md::9"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": false,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "Setting the `index-url` under `[tool.uv.pip]` in `pyproject.toml` only affects the `uv pip` subcommands, such as `uv pip install`. It does not apply to `uv sync`, `uv lock`, or `uv run`, which means those commands will not use the `index-url` specified in the `uv pip` section and will default to using the Python Package Index (PyPI) instead [1]. \n\nIf you want to change the index used by `uv sync`, you need to configure the index using the `[[tool.uv.index]]` section in your `pyproject.toml` or use the command-line options or environment variables that specify the index [2][4].",
+      "declined": false,
+      "cited": [
+        1,
+        2,
+        4
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly identifies that settings under `[tool.uv.pip]` only apply to `uv pip` commands and not to `uv sync`, `uv lock`, or `uv run`. It also mentions configuring the index at the top level using `[[tool.uv.index]]`, covering all essential facts.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 1.0,
+      "clarified": false
+    },
+    {
+      "id": "e2",
+      "type": "exact_term",
+      "split": "heldout",
+      "question": "What does `exclude-newer` do?",
+      "gold_files": [
+        "concepts/resolution.md",
+        "guides/scripts.md"
+      ],
+      "retrieved": [
+        "concepts/resolution.md::44",
+        "concepts/resolution.md::45",
+        "concepts/indexes.md::19",
+        "concepts/resolution.md::47",
+        "concepts/resolution.md::46"
+      ],
+      "hit_file": true,
+      "all_files_hit": false,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "The `--exclude-newer` option in `uv` limits the resolution of packages to those uploaded before a specific date. This allows for the reproduction of installations regardless of new package releases. The date is compared against the upload time of each individual distribution artifact, not the release date of the package version. The date can be specified in RFC 3339 format, either as a timestamp (e.g., `2006-12-02T02:07:43Z`) or a local date (e.g., `2006-12-02`) in the system's configured time zone [1].\n\nIf the package index does not support the `upload-time` field as specified in PEP 700, distributions will be treated as unavailable unless opted out via `--exclude-newer-package <package>=false`, or if the index is configured with its own `exclude-newer` value, or if the index is opted out entirely [2]. \n\nWhen using the `--exclude-newer` option, messages for unsatisfiable resolutions will not indicate that distributions were excluded due to this flag; newer distributions will be treated as if they do not exist [2].\n\nThe `--exclude-newer` option is only applied to packages read from a registry, not to Git dependencies. Additionally, when using the `uv pip` interface, `uv` will not downgrade previously installed packages unless the `--reinstall` flag is provided, which will trigger a new resolution [2][5].\n\nYou can also configure `exclude-newer` for specific indexes in the `pyproject.toml` file, allowing for different cutoffs for different indexes [3][4]. Package-specific overrides take precedence over global and index-specific values [4].",
+      "declined": false,
+      "cited": [
+        1,
+        2,
+        5,
+        3,
+        4
+      ],
+      "invalid_citations": [],
+      "judge_score": 4,
+      "judge_reason": "The system answer covers the essential facts about limiting resolution, reproducing installs, using an RFC 3339 timestamp, and applying only to registry packages. It misses the non-essential detail about where the setting can be configured. [extra: Can go in [tool.uv] or in a script's inline metadata]",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 0.8,
+      "clarified": false
+    },
+    {
+      "id": "m3",
+      "type": "multi",
+      "split": "heldout",
+      "question": "I'm caching uv's cache myself with actions/cache in GitHub Actions. What should the cache key be based on, and what should I run at the end of the job to keep the cache small? Why does that help?",
+      "gold_files": [
+        "concepts/cache.md",
+        "guides/integration/github.md"
+      ],
+      "retrieved": [
+        "guides/integration/github.md::7",
+        "guides/integration/github.md::8",
+        "concepts/cache.md::11",
+        "concepts/cache.md::10",
+        "guides/integration/github.md::9"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "When caching uv's cache manually with `actions/cache` in GitHub Actions, the cache key should be based on the operating system and the hash of the `uv.lock` file. The key format is as follows:\n\n```yaml\nkey: uv-${{ runner.os }}-${{ hashFiles('uv.lock') }}\n```\n\nAdditionally, at the end of the job, you should run the command `uv cache prune --ci` to minimize the cache size. This command helps by removing all pre-built wheels and unzipped source distributions from the cache while retaining any wheels that were built from source. This is beneficial because it ensures maximum cache efficiency, especially in continuous integration environments where the wheel building process can be expensive [1][2][3].",
+      "declined": false,
+      "cited": [
+        1,
+        2,
+        3
+      ],
+      "invalid_citations": [],
+      "judge_score": 4,
+      "judge_reason": "The system answer correctly identifies the essential facts about keying the cache and running the prune command. However, it misses the non-essential detail about setting UV_CACHE_DIR to a fixed path. [extra: Set UV_CACHE_DIR to a fixed path]",
+      "passed": true,
+      "error": "",
+      "fact_coverage": 0.8,
+      "clarified": false
+    },
+    {
+      "id": "t2",
+      "type": "unanswerable",
+      "split": "heldout",
+      "question": "How many times does uv retry a failed package download, and how do I change it?",
+      "gold_files": [],
+      "retrieved": [
+        "concepts/resolution.md::23",
+        "concepts/resolution.md::43",
+        "concepts/resolution.md::44",
+        "pip/compatibility.md::4",
+        "guides/package.md::6"
+      ],
+      "hit_file": null,
+      "all_files_hit": null,
+      "hit_heading": null,
+      "evidence_any": null,
+      "evidence_all": null,
+      "answer": "The provided documentation does not say. \n\nIt does mention that `uv publish` retries failed uploads, but it does not specify how many times it retries or how to change that behavior [5].",
+      "declined": true,
+      "cited": [
+        5
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system answer correctly states that the documentation does not cover download retries and does not invent any numbers or settings. It also mentions the retry behavior of `uv publish`, which is relevant context.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": null,
+      "clarified": false
+    },
+    {
+      "id": "t4",
+      "type": "unanswerable",
+      "split": "heldout",
+      "question": "Can uv install the dependencies listed in a conda environment.yml file?",
+      "gold_files": [],
+      "retrieved": [
+        "pip/environments.md::6",
+        "pip/compatibility.md::10",
+        "concepts/projects/config.md::22",
+        "concepts/projects/dependencies.md::4",
+        "concepts/projects/config.md::25"
+      ],
+      "hit_file": null,
+      "all_files_hit": null,
+      "hit_heading": null,
+      "evidence_any": null,
+      "evidence_all": null,
+      "answer": "The provided documentation does not say. However, it does mention that uv needs to locate a Python environment to install dependencies into that environment [1]. It also states that uv can use an activated Conda environment based on the `CONDA_PREFIX` environment variable [1]. This implies that if a Conda environment is activated, uv can operate within it, but it does not specifically mention the ability to install dependencies directly from a conda environment.yml file.",
+      "declined": true,
+      "cited": [
+        1
+      ],
+      "invalid_citations": [],
+      "judge_score": 5,
+      "judge_reason": "The system_answer correctly states that the documentation does not mention environment.yml support and appropriately mentions the use of an activated Conda environment with CONDA_PREFIX without implying it reads environment.yml.",
+      "passed": true,
+      "error": "",
+      "fact_coverage": null,
+      "clarified": false
+    },
+    {
+      "id": "v4",
+      "type": "vague",
+      "split": "heldout",
+      "question": "bump package version uv",
+      "gold_files": [
+        "guides/package.md"
+      ],
+      "retrieved": [
+        "guides/package.md::3",
+        "guides/package.md::2",
+        "guides/package.md::4",
+        "guides/projects.md::6",
+        "guides/projects.md::5"
+      ],
+      "hit_file": true,
+      "all_files_hit": true,
+      "hit_heading": true,
+      "evidence_any": true,
+      "evidence_all": true,
+      "answer": "To bump the package version using the `uv version` command, you can use the `--bump` option, which supports the following common version components: `major`, `minor`, `patch`, `stable`, `alpha`, `beta`, `rc`, `post`, and `dev`. When provided more than once, the components will be applied in order from largest (`major`) to smallest (`dev`) [1][2].\n\nHere are the ways to bump the version:\n\n1. **Incrementing a Component**: To increment a specific component of your package version, use the `--bump` option. For example:\n   - To bump the minor version: \n     ```console\n     $ uv version --bump minor\n     ```\n   - This would change the version from `1.2.3` to `1.3.0` [1][2].\n\n2. **Setting a Specific Value**: You can also provide a numeric value with `--bump <component>=<value>` to set the resulting component explicitly:\n   ```console\n   $ uv version --bump patch --bump dev=66463664\n   ```\n   This would change the version from `0.0.1` to `0.0.2.dev66463664` [1].\n\n3. **Moving to Pre-release Versions**: To move from a stable to a pre-release version, you need to bump one of the major, minor, or patch components in addition to the pre-release component:\n   - For example, to bump to a beta version:\n     ```console\n     $ uv version --bump patch --bump beta\n     ```\n   - This would change the version from `1.3.0` to `1.3.1b1` [1][3].\n\n4. **Moving from Pre-release to Stable**: When moving from a pre-release to a stable version, you can use the `stable` option to clear the pre-release component:\n   ```console\n   $ uv version --bump stable\n   ```\n   This would change the version from `1.3.1b2` to `1.3.1` [3].\n\n5. **Previewing Changes**: To preview the change without updating the `pyproject.toml`, you can use the `--dry-run` flag:\n   ```console\n   $ uv version 2.0.0 --dry-run\n   ```\n   This will show the change without actually applying it [2].\n\n6. **Locking and Syncing**: By default, when `uv version` modifies the project, it will perform a lock and sync. To prevent locking and syncing, use `--frozen`. To prevent only syncing, use `--no-sync` [3].\n\nThese are the documented methods for bumping the package version using the `uv version` command.",
+      "declined": false,
+      "cited": [
+        1,
+        2,
+        3
+      ],
+      "invalid_citations": [],
+      "judge_score": 3,
+      "judge_reason": "The system answer covers most key facts but misses the ability to set an exact version using `uv version 1.0.0`, which is essential. [missing: Use `uv version 1.0.0` to set an exact version]",
+      "passed": false,
+      "error": "",
+      "fact_coverage": 0.8333333333333334,
+      "clarified": false
+    }
+  ]
+}
